@@ -14,7 +14,7 @@
 #include "drv_buzzer.h"
 #include "Optical_Module.h"
 #include "app_weaponhead.h"
-#include "app_sliderarm.h"
+#include "app_yvntaiarm.h"
 
 // .C file:
 extern "C" {              // 使用 C 语言链接方式
@@ -33,22 +33,19 @@ extern "C" {              // 使用 C 语言链接方式
 class Class_Robot
 {
 public:
-
-    // 485光通信模块
-    Class_Optical_Module Optical_Module;
     // 蜂鸣器
     Class_Buzzer Buzzer;
     // 武器头
     Class_WeaponHead WeaponHead;
-    // 滑轨臂
-    Class_SliderArm SliderArm;
+    // 云台臂
+    Class_YvntaiArm YvntaiArm;
 
 
     /*存放R1和R2之间通信的相关值*/
 
     void Init();
 
-    void WeapponHead_SliderArm_Init_Pos();
+    void WeapponHead_YvntaiArm_Init_Pos();
 
     void Task_100ms_Alive_PeriodElapsedCallback();
 

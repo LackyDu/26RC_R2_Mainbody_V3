@@ -18,16 +18,12 @@ void Class_Robot::Init()
     // 取头初始化
     WeaponHead.Init();
 
-    // 滑轨臂初始化
-    SliderArm.Init();
+    // 云台臂初始化
+    YvntaiArm.Init();
 }
 
-void Class_Robot::WeapponHead_SliderArm_Init_Pos()
+void Class_Robot::WeapponHead_YvntaiArm_Init_Pos()
 {
-    // 滑轨臂初始化
-    SliderArm.CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 2.0f);
-    SliderArm.CubicPlanner_8009.Set_Target_t(-0.5f, 0.0f, 2.0f);
-
     // 取头初始化
     WeaponHead.CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 2.0f);
     WeaponHead.CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 2.0f);
