@@ -189,9 +189,8 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[5] = R2.WeaponHead.briter_x.Get_Now_Angle();;
         tempFloat[6] = flag_assemble_begin;
         tempFloat[7] = flag_vision_receive;
-        tempFloat[8] = flag_catch_state;
 
-        Vofa_Transmit(&huart1, 9);
+        Vofa_Transmit(&huart1, 8);
 
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
     }

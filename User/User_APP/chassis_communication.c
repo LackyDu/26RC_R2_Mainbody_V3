@@ -98,22 +98,6 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         {
             flag_assemble_over = 1;
         }
-        if (buffer[1] == 0x04)
-        {
-            flag_catch_state = 1;
-        }
-        if (buffer[1] == 0x05)
-        {
-            flag_catch_state = 2;
-        }
-        if (buffer[1] == 0x06)
-        {
-            flag_catch_state = 3;
-        }
-        if (buffer[1] == 0x07)
-        {
-            flag_put_state = 1;
-        }
     }
 }
 
