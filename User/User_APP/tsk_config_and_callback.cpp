@@ -71,22 +71,22 @@ void Device_FDCAN2_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
     {
         switch (FDCAN_RxMessage->Header.Identifier)
         {
-        case (0x00):
+        case (0x05):
             {
                 R2.YvntaiArm.motor_dm[0].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
-        case (0x01):
+        case (0x06):
             {
                 R2.YvntaiArm.motor_dm[1].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
-        case(0x02):
+        case(0x07):
             {
                 R2.YvntaiArm.motor_dm[2].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
-        case(0x03):
+        case(0x08):
             {
                 R2.YvntaiArm.motor_dm[3].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
@@ -181,16 +181,20 @@ void Vofa_Transmit_Task(void* argument)
     TickType_t xLastWakeTime = xTaskGetTickCount();
     while (1)
     {
-        tempFloat[0] = R2.YvntaiArm.motor_dm[0].Get_Now_Angle();
-        tempFloat[1] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
-        tempFloat[2] = R2.YvntaiArm.motor_dm[2].Get_Now_Angle();
-        tempFloat[3] = R2.YvntaiArm.motor_dm[3].Get_Now_Angle();
-        tempFloat[4] = R2.WeaponHead.briter_z.Get_Now_Angle();
-        tempFloat[5] = R2.WeaponHead.briter_x.Get_Now_Angle();;
-        tempFloat[6] = flag_assemble_begin;
-        tempFloat[7] = flag_vision_receive;
+        tempFloat[0] = R2.YvntaiArm.CubicPlanner_x.Get_Out_Pos();
+        tempFloat[1] = R2.YvntaiArm.CubicPlanner_y.Get_Out_Pos();
+        tempFloat[2] = R2.YvntaiArm.CubicPlanner_z.Get_Out_Pos();
+        tempFloat[3] = R2.YvntaiArm.CubicPlanner_towards.Get_Out_Pos();
+        tempFloat[4] = R2.YvntaiArm.target_motor_angle[0];
+        tempFloat[5] = R2.YvntaiArm.target_motor_angle[1];
+        tempFloat[6] = R2.YvntaiArm.target_motor_angle[2];
+        tempFloat[7] = R2.YvntaiArm.target_motor_angle[3];
+        tempFloat[8] = R2.YvntaiArm.motor_dm[0].Get_Now_Angle();
+        tempFloat[9] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
+        tempFloat[10] = R2.YvntaiArm.motor_dm[2].Get_Now_Angle();
+        tempFloat[11] = R2.YvntaiArm.motor_dm[3].Get_Now_Angle();
 
-        Vofa_Transmit(&huart1, 8);
+        Vofa_Transmit(&huart1, 12);
 
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
     }
@@ -226,9 +230,9 @@ void Get_WeaponHead_Task(void* argument)
 }
 
 /**
- * 滑轨臂 200Hz
+ * 云台臂 200Hz
  */
-void SliderArm_Task(void* argument)
+void YvnTaiArm_Task(void* argument)
 {
     TickType_t xLastWakeTime = xTaskGetTickCount();
     while (1)

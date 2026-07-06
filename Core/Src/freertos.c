@@ -144,12 +144,12 @@ const osThreadAttr_t Start_Get_WeaponHead_Task_attributes = {
   .stack_size = sizeof(Start_Get_Weapon_Head_FSM_TaskBuffer),
   .priority = (osPriority_t) osPriorityAboveNormal7,
 };
-/* Definitions for Start_SliderArm_Task */
-osThreadId_t Start_SliderArm_TaskHandle;
-uint32_t Start_SliderArm_TaskBuffer[ 4096 ];
+/* Definitions for Start_YvnTaiArm_Task */
+osThreadId_t Start_YvnTaiArm_TaskHandle;
+uint32_t Start_SliderArm_TaskBuffer[ 8192 ];
 osStaticThreadDef_t Start_SliderArm_TaskControlBlock;
-const osThreadAttr_t Start_SliderArm_Task_attributes = {
-  .name = "Start_SliderArm_Task",
+const osThreadAttr_t Start_YvnTaiArm_Task_attributes = {
+  .name = "Start_YvnTaiArm_Task",
   .cb_mem = &Start_SliderArm_TaskControlBlock,
   .cb_size = sizeof(Start_SliderArm_TaskControlBlock),
   .stack_mem = &Start_SliderArm_TaskBuffer[0],
@@ -170,7 +170,7 @@ extern void PID_DJ_Calculate_Task(void *argument);
 extern void Planner_Calculate_Task(void *argument);
 extern void Vofa_Control_Task(void *argument);
 extern void Get_WeaponHead_Task(void *argument);
-extern void SliderArm_Task(void *argument);
+extern void YvnTaiArm_Task(void *argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -226,8 +226,8 @@ void MX_FREERTOS_Init(void) {
   /* creation of Start_Get_WeaponHead_Task */
   Start_Get_WeaponHead_TaskHandle = osThreadNew(Get_WeaponHead_Task, NULL, &Start_Get_WeaponHead_Task_attributes);
 
-  /* creation of Start_SliderArm_Task */
-  Start_SliderArm_TaskHandle = osThreadNew(SliderArm_Task, NULL, &Start_SliderArm_Task_attributes);
+  /* creation of Start_YvnTaiArm_Task */
+  Start_YvnTaiArm_TaskHandle = osThreadNew(YvnTaiArm_Task, NULL, &Start_YvnTaiArm_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

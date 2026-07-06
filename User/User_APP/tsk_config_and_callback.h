@@ -37,7 +37,7 @@ extern "C" {
     void Planner_Calculate_Task(void *argument);
     void Vofa_Control_Task(void *argument);
     void Get_WeaponHead_Task(void *argument);
-    void SliderArm_Task(void* argument);
+    void YvnTaiArm_Task(void* argument);
     /*________________任务函数_______________*/
 
 #ifdef __cplusplus

@@ -11,6 +11,14 @@
 #define D2_3 365.0f
 #define D3_UP 220.0f
 
+#define G 9.81f
+#define P1_2 0.2375f
+#define P2_3 0.26867f
+#define P3_UP 0.195f
+#define M1_2 0.5945f
+#define M2_3 0.617f
+#define M3_UP 0.26f
+
 /* 模式：末端状态定义 */
 enum Enum_Up_Mode
 {
@@ -29,10 +37,11 @@ public:
     Class_CubicPlanner CubicPlanner_towards;
 
     float target_x = 0.0f, target_y = 0.0f, target_z = 0.0f, target_r = 0.0f;
-    float target_motor_angle[4];
+    float target_motor_angle[4], target_out_angle[4];
+    float target_motor_torque[4];
 
     float current_x = 0.0f, current_y = 0.0f, current_z = 0.0f, current_r = 0.0f;
-    float current_motor_angle[4];
+    float current_motor_angle[4], current_out_angle[4];
     float current_towards_angle;
 
     void TIM_Task_PeriodElapsedCallback();
