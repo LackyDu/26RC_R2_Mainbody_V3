@@ -193,8 +193,11 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[9] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
         tempFloat[10] = R2.YvntaiArm.motor_dm[2].Get_Now_Angle();
         tempFloat[11] = R2.YvntaiArm.motor_dm[3].Get_Now_Angle();
+        tempFloat[12] = R2.YvntaiArm.current_x;
+        tempFloat[13] = R2.YvntaiArm.current_y;
+        tempFloat[14] = R2.YvntaiArm.current_z;
 
-        Vofa_Transmit(&huart1, 12);
+        Vofa_Transmit(&huart1, 15);
 
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
     }
@@ -207,6 +210,8 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
+        R2.YvntaiArm.CubicPlanner_z.Set_Target_v(Vofa_Slider1 + 701.0f, 0.0f, 200.0f);
+        R2.YvntaiArm.CubicPlanner_y.Set_Target_v(Vofa_Slider2, 0.0f, 200.0f);
         // if (VofaData[16])//按键2
         // {
         //     R2.WeaponHead.briter_x.Set_Angle_Zero();

@@ -21,18 +21,18 @@ void Class_YvntaiArm::Init()
     motor_dm[2].Init(&hfdcan2, 0x07, 0x03, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
     motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
-    // // 转向4310
-    // motor_dm[0].Set_K_P(2.0f);
-    // motor_dm[0].Set_K_D(0.5f);
-    // // 底4340
-    // motor_dm[1].Set_K_P(2.0f);
-    // motor_dm[1].Set_K_D(0.5f);
-    // // 肘4340
-    // motor_dm[2].Set_K_P(2.0f);
-    // motor_dm[2].Set_K_D(0.5f);
-    // // 腕4310
-    // motor_dm[3].Set_K_P(2.0f);
-    // motor_dm[3].Set_K_D(0.5f);
+    // 转向4310
+    motor_dm[0].Set_K_P(10.0f);
+    motor_dm[0].Set_K_D(1.0f);
+    // 底4340
+    motor_dm[1].Set_K_P(100.0f);
+    motor_dm[1].Set_K_D(2.0f);
+    // 肘4340
+    motor_dm[2].Set_K_P(100.0f);
+    motor_dm[2].Set_K_D(5.0f);
+    // 腕4310
+    motor_dm[3].Set_K_P(60.0f);
+    motor_dm[3].Set_K_D(1.5f);
 
     // 上电保存零点
     motor_dm[0].FDCAN_Send_Enter();
@@ -52,7 +52,7 @@ void Class_YvntaiArm::Init()
 void Class_YvntaiArm::Arm_Solve_IK()
 {
     // =================末端模式控制=================
-    if (up_mode == MODE_NOMAL) CubicPlanner_towards.Set_Target_t(-PI / 2.0f, 0.0f, 1.0f);
+    if (up_mode == MODE_NOMAL) CubicPlanner_towards.Set_Target_t(PI / 2.0f, 0.0f, 1.0f);
     else if (up_mode == MODE_HIGH) CubicPlanner_towards.Set_Target_t(0.0f, 0.0f, 1.0f);
 
     // =================末端长度反推手腕位置=================
@@ -86,13 +86,13 @@ void Class_YvntaiArm::Arm_Solve_IK()
     float angle_fore_center = acosf(cos_fore_center);
     float angle_center_base = atan2f(wrist_z, wrist_r);
 
-    target_out_angle[0] = -atan2f(target_y, target_x);
+    target_out_angle[0] = - atan2f(target_y, target_x);
     target_out_angle[1] = angle_upper_center + angle_center_base - 90.0f * DEG_TO_RAD;
     target_out_angle[2] = -(180.0f * DEG_TO_RAD - angle_upper_fore);
-    target_out_angle[3] = CubicPlanner_towards.Get_Out_Pos() - target_out_angle[1] - target_out_angle[2];
+    target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
 
-    target_motor_angle[0] = target_out_angle[0] * 2.0f;
-    target_motor_angle[1] = target_out_angle[1] * (47.0f / 25.0f);
+    target_motor_angle[0] = -target_out_angle[0] * 2.0f;
+    target_motor_angle[1] = -target_out_angle[1] * (47.0f / 25.0f);
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
 
@@ -109,19 +109,17 @@ void Class_YvntaiArm::Arm_Solve_FK()
     current_motor_angle[2] = motor_dm[2].Get_Now_Angle(); // 小臂
     current_motor_angle[3] = motor_dm[3].Get_Now_Angle(); // 手腕
 
-    current_out_angle[0] = current_motor_angle[0] / 2.0f;
-    current_out_angle[1] = current_motor_angle[1] / (47.0f / 25.0f);
+    current_out_angle[0] = -current_motor_angle[0] / 2.0f;
+    current_out_angle[1] = -current_motor_angle[1] / (47.0f / 25.0f);
     current_out_angle[2] = current_motor_angle[2];
     current_out_angle[3] = current_motor_angle[3];
 
     // 电机朝向角度累加
-    float alpha = current_out_angle[1];
-    float beta = current_out_angle[1] - current_out_angle[2];
-    current_towards_angle = current_out_angle[1] - current_out_angle[2] - current_out_angle[3];
+    current_towards_angle = -current_out_angle[1] - current_out_angle[2] - current_out_angle[3];
 
     // 吸盘实际坐标
-    current_z = D1_2 * cosf(alpha) + D2_3 * cosf(beta) + D3_UP * cosf(current_towards_angle);
-    current_r = D1_2 * sinf(alpha) + D2_3 * sinf(beta) + D3_UP * sinf(current_towards_angle);
+    current_z = D1_2 * cosf(current_out_angle[1]) + D2_3 * cosf(current_out_angle[1] + current_out_angle[2]) + D3_UP * cosf(current_towards_angle);
+    current_r = -D1_2 * sinf(current_out_angle[1]) - D2_3 * sinf(current_out_angle[1] + current_out_angle[2]) + D3_UP * sinf(current_towards_angle);
     current_x = current_r * cosf(current_out_angle[0]);
     current_y = current_r * sinf(current_out_angle[0]);
 }
@@ -129,10 +127,10 @@ void Class_YvntaiArm::Arm_Solve_FK()
 void Class_YvntaiArm::Arm_Drive_Motors()
 {
     // 输出值限幅
-    // Math_Constrain(&target_motor_angle[0], -126.0f * DEG_TO_RAD, 11.4f * DEG_TO_RAD);
-    // Math_Constrain(&target_motor_angle[1], -10.0f * DEG_TO_RAD, 119.0f * DEG_TO_RAD);
-    // Math_Constrain(&target_motor_angle[2], -120.0f * DEG_TO_RAD, 0.0f * DEG_TO_RAD);
-    // Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);
+    Math_Constrain(&target_motor_angle[0], -1.9f, 6.0f);
+    Math_Constrain(&target_motor_angle[1], -1.4f, 3.14f);
+    Math_Constrain(&target_motor_angle[2], -2.0f, 0.0f);
+    Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);
 
     // 三次多项式输入目标角度并计算
     motor_dm[0].Set_Control_Angle(target_motor_angle[0]);
