@@ -1,6 +1,8 @@
 #ifndef _APP_YVNTAIARM_H
 #define _APP_YVNTAIARM_H
 
+#include <sys/types.h>
+
 #include "dvc_motor_dm_h7.h"
 #include "dvc_motor_dji_h7.h"
 #include "chassis_communication.h"
@@ -18,6 +20,8 @@
 #define M1_2 0.5945f
 #define M2_3 0.617f
 #define M3_UP 0.26f
+
+extern uint8_t flag_catch200_begin;
 
 /* 模式：末端状态定义 */
 enum Enum_Up_Mode

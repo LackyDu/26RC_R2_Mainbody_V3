@@ -1,10 +1,33 @@
 #include "app_yvntaiarm.h"
 
+uint8_t flag_catch200_begin = 0;
+
 //========================================================================
 //=========================== 以下是云台臂控制相关 =============================
 //========================================================================
 void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
 {
+    if (flag_catch200_begin)
+    {
+        flag_catch200_begin = 0;
+
+        CubicPlanner_x.Set_Target_t(730.0f, 0.0f, 0.8f);
+        CubicPlanner_y.Set_Target_t(200.0f, 0.0f, 0.8f);
+        CubicPlanner_z.Set_Target_t(300.0f, -1000.0f, 0.8f);
+        vTaskDelay(800);
+        CubicPlanner_x.Set_Target_t(760.0f, 0.0f, 0.6f);
+        CubicPlanner_y.Set_Target_t(222.0f, 0.0f, 0.6f);
+        CubicPlanner_z.Set_Target_t(50.0f, 0.0f, 0.6f);
+        vTaskDelay(800);
+        CubicPlanner_x.Set_Target_t(730.0f, 0.0f, 0.6f);
+        CubicPlanner_y.Set_Target_t(200.0f, 0.0f, 0.6f);
+        CubicPlanner_z.Set_Target_t(300.0f, 1000.0f, 0.6f);
+        vTaskDelay(600);
+        CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.8f);
+        CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
+        CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.8f);
+        vTaskDelay(800);
+    }
 }
 
 //========================================================================
@@ -22,13 +45,13 @@ void Class_YvntaiArm::Init()
     motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
     // 转向4310
-    motor_dm[0].Set_K_P(10.0f);
+    motor_dm[0].Set_K_P(20.0f);
     motor_dm[0].Set_K_D(1.0f);
     // 底4340
-    motor_dm[1].Set_K_P(100.0f);
+    motor_dm[1].Set_K_P(120.0f);
     motor_dm[1].Set_K_D(2.0f);
     // 肘4340
-    motor_dm[2].Set_K_P(100.0f);
+    motor_dm[2].Set_K_P(120.0f);
     motor_dm[2].Set_K_D(5.0f);
     // 腕4310
     motor_dm[3].Set_K_P(60.0f);
@@ -86,7 +109,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     float angle_fore_center = acosf(cos_fore_center);
     float angle_center_base = atan2f(wrist_z, wrist_r);
 
-    target_out_angle[0] = - atan2f(target_y, target_x);
+    target_out_angle[0] = -atan2f(target_y, target_x);
     target_out_angle[1] = angle_upper_center + angle_center_base - 90.0f * DEG_TO_RAD;
     target_out_angle[2] = -(180.0f * DEG_TO_RAD - angle_upper_fore);
     target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
@@ -121,7 +144,7 @@ void Class_YvntaiArm::Arm_Solve_FK()
     current_z = D1_2 * cosf(current_out_angle[1]) + D2_3 * cosf(current_out_angle[1] + current_out_angle[2]) + D3_UP * cosf(current_towards_angle);
     current_r = -D1_2 * sinf(current_out_angle[1]) - D2_3 * sinf(current_out_angle[1] + current_out_angle[2]) + D3_UP * sinf(current_towards_angle);
     current_x = current_r * cosf(current_out_angle[0]);
-    current_y = current_r * sinf(current_out_angle[0]);
+    current_y = -current_r * sinf(current_out_angle[0]);
 }
 
 void Class_YvntaiArm::Arm_Drive_Motors()
