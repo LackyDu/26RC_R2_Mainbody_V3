@@ -42,13 +42,14 @@ public:
 
     float target_x = 0.0f, target_y = 0.0f, target_z = 0.0f, target_r = 0.0f;
     float target_motor_angle[4], target_out_angle[4];
-    float target_motor_torque[4];
+    float target_motor_torque[4],target_out_torque[4];
 
     float current_x = 0.0f, current_y = 0.0f, current_z = 0.0f, current_r = 0.0f;
     float current_motor_angle[4], current_out_angle[4];
     float current_towards_angle;
 
     void TIM_Task_PeriodElapsedCallback();
+    void Arm_Catch_200();
     void Init();
     void Arm_Solve_IK();
     void Arm_Solve_FK();

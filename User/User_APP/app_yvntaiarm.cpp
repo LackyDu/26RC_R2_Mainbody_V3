@@ -9,25 +9,29 @@ void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
 {
     if (flag_catch200_begin)
     {
+        Arm_Catch_200();
         flag_catch200_begin = 0;
-
-        CubicPlanner_x.Set_Target_t(730.0f, 0.0f, 0.8f);
-        CubicPlanner_y.Set_Target_t(200.0f, 0.0f, 0.8f);
-        CubicPlanner_z.Set_Target_t(300.0f, -1000.0f, 0.8f);
-        vTaskDelay(800);
-        CubicPlanner_x.Set_Target_t(760.0f, 0.0f, 0.6f);
-        CubicPlanner_y.Set_Target_t(222.0f, 0.0f, 0.6f);
-        CubicPlanner_z.Set_Target_t(50.0f, 0.0f, 0.6f);
-        vTaskDelay(800);
-        CubicPlanner_x.Set_Target_t(730.0f, 0.0f, 0.6f);
-        CubicPlanner_y.Set_Target_t(200.0f, 0.0f, 0.6f);
-        CubicPlanner_z.Set_Target_t(300.0f, 1000.0f, 0.6f);
-        vTaskDelay(600);
-        CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.8f);
-        CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-        CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.8f);
-        vTaskDelay(800);
     }
+}
+
+void Class_YvntaiArm::Arm_Catch_200()
+{
+    CubicPlanner_x.Set_Target_t(730.0f, 0.0f, 0.7f);
+    CubicPlanner_y.Set_Target_t(200.0f, 0.0f, 0.7f);
+    CubicPlanner_z.Set_Target_t(250.0f, -1000.0f, 0.7f);
+    vTaskDelay(700);
+    CubicPlanner_x.Set_Target_t(760.0f, 0.0f, 0.6f);
+    CubicPlanner_y.Set_Target_t(222.0f, 0.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(50.0f, 0.0f, 0.6f);
+    vTaskDelay(800);
+    CubicPlanner_x.Set_Target_t(730.0f, 0.0f, 0.6f);
+    CubicPlanner_y.Set_Target_t(200.0f, 0.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(250.0f, 1000.0f, 0.6f);
+    vTaskDelay(600);
+    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.7f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.7f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.7f);
+    vTaskDelay(700);
 }
 
 //========================================================================
@@ -54,8 +58,8 @@ void Class_YvntaiArm::Init()
     motor_dm[2].Set_K_P(120.0f);
     motor_dm[2].Set_K_D(5.0f);
     // 腕4310
-    motor_dm[3].Set_K_P(60.0f);
-    motor_dm[3].Set_K_D(1.5f);
+    motor_dm[3].Set_K_P(80.0f);
+    motor_dm[3].Set_K_D(2.0f);
 
     // 上电保存零点
     motor_dm[0].FDCAN_Send_Enter();
@@ -109,6 +113,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     float angle_fore_center = acosf(cos_fore_center);
     float angle_center_base = atan2f(wrist_z, wrist_r);
 
+    // 计算目标角度
     target_out_angle[0] = -atan2f(target_y, target_x);
     target_out_angle[1] = angle_upper_center + angle_center_base - 90.0f * DEG_TO_RAD;
     target_out_angle[2] = -(180.0f * DEG_TO_RAD - angle_upper_fore);
@@ -119,9 +124,14 @@ void Class_YvntaiArm::Arm_Solve_IK()
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
 
-    // target_motor_torque[1] = -(M1_2 * G * P1_2 * sinf(target_motor_angle[1]) + M2_3 * G * (P1_2 * sinf(target_motor_angle[1]) + P2_3 * sinf(target_motor_angle[1] + target_motor_angle[2])) + M3_UP * G * (P1_2 * sinf(target_motor_angle[1]) + P2_3 * sinf(target_motor_angle[1] + target_motor_angle[2]) + P3_UP * sinf(target_motor_angle[1] + target_motor_angle[2] + target_motor_angle[3]))) / 10.0f;
-    // target_motor_torque[2] = M2_3 * G * P2_3 * sinf(target_motor_angle[1] + target_motor_angle[2]) + M3_UP * G * (P2_3 * sinf(target_motor_angle[1] + target_motor_angle[2]) + P3_UP * sinf(target_motor_angle[1] + target_motor_angle[2] + target_motor_angle[3]));
-    // target_motor_torque[3] = M3_UP * G * P3_UP * sinf(target_motor_angle[1] + target_motor_angle[2] + target_motor_angle[3]);
+    // 计算目标力矩
+    target_out_torque[1] = M1_2 * G * P1_2 * sinf(target_out_angle[1]) + M2_3 * G * (P1_2 * sinf(target_out_angle[1]) + P2_3 * sinf(target_out_angle[1] + target_out_angle[2])) + M3_UP * G * (P1_2 * sinf(target_out_angle[1]) + P2_3 * sinf(target_out_angle[1] + target_out_angle[2]) + P3_UP * sinf(target_out_angle[1] + target_out_angle[2] + target_out_angle[3]));
+    target_out_torque[2] = M2_3 * G * P2_3 * sinf(target_out_angle[1] + target_out_angle[2]) + M3_UP * G * (P2_3 * sinf(target_out_angle[1] + target_out_angle[2]) + P3_UP * sinf(target_out_angle[1] + target_out_angle[2] + target_out_angle[3]));
+    target_out_torque[3] = M3_UP * G * P3_UP * sinf(target_out_angle[1] + target_out_angle[2] + target_out_angle[3]);
+
+    target_motor_torque[1] = target_out_torque[1] / (47.0f / 25.0f);
+    target_motor_torque[2] = -target_out_torque[2];
+    target_motor_torque[3] = -target_out_torque[3];
 }
 
 void Class_YvntaiArm::Arm_Solve_FK()
@@ -161,10 +171,10 @@ void Class_YvntaiArm::Arm_Drive_Motors()
     motor_dm[2].Set_Control_Angle(target_motor_angle[2]);
     motor_dm[3].Set_Control_Angle(target_motor_angle[3]);
 
-    // // 设置静力矩
-    // motor_dm[1].Set_Control_Torque(target_motor_torque[1] / (47.0f / 25.0f));
-    // motor_dm[2].Set_Control_Torque(target_motor_torque[2]);
-    // motor_dm[3].Set_Control_Torque(target_motor_torque[3]);
+    // 设置静力矩
+    motor_dm[1].Set_Control_Torque(target_motor_torque[1]);
+    motor_dm[2].Set_Control_Torque(target_motor_torque[2]);
+    motor_dm[3].Set_Control_Torque(target_motor_torque[3]);
 }
 
 void Class_YvntaiArm::TIM_5ms_PeriodElapsedCallback()
