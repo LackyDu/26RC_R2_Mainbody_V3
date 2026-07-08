@@ -14,6 +14,7 @@
 #define D3_UP 230.0f
 
 #define G 9.81f
+#define mg_KFS 5.0f
 #define P1_2 0.2375f
 #define P2_3 0.26867f
 #define P3_UP 0.195f
@@ -22,6 +23,8 @@
 #define M3_UP 0.26f
 
 extern uint8_t flag_catch200_begin;
+extern uint8_t flag_catch_deg200_begin;
+extern uint8_t flag_catch400_begin;
 
 /* 模式：末端状态定义 */
 enum Enum_Up_Mode
@@ -33,6 +36,9 @@ enum Enum_Up_Mode
 class Class_YvntaiArm
 {
 public:
+    uint8_t KFS_Count;
+    uint8_t KFS_Flag;
+
     Enum_Up_Mode up_mode;
     Class_Motor_DM_Normal motor_dm[5];
     Class_CubicPlanner CubicPlanner_x;
@@ -42,7 +48,7 @@ public:
 
     float target_x = 0.0f, target_y = 0.0f, target_z = 0.0f, target_r = 0.0f;
     float target_motor_angle[4], target_out_angle[4];
-    float target_motor_torque[4],target_out_torque[4];
+    float target_motor_torque[4], target_out_torque[4];
 
     float current_x = 0.0f, current_y = 0.0f, current_z = 0.0f, current_r = 0.0f;
     float current_motor_angle[4], current_out_angle[4];
@@ -50,8 +56,11 @@ public:
 
     void TIM_Task_PeriodElapsedCallback();
     void Arm_Catch_200();
+    void Arm_Catch_DEG200();
+    void Arm_Catch_400();
     void Init();
     void Arm_Solve_IK();
+    void Static_Equilibrium();
     void Arm_Solve_FK();
     void Arm_Drive_Motors();
     void TIM_5ms_PeriodElapsedCallback();
