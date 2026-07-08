@@ -43,10 +43,10 @@ void Class_YvntaiArm::Arm_Catch_200()
 void Class_YvntaiArm::Init()
 {
     // 达妙电机初始化
-    motor_dm[0].Init(&hfdcan2, 0x05, 0x01, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
-    motor_dm[1].Init(&hfdcan2, 0x06, 0x02, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
-    motor_dm[2].Init(&hfdcan2, 0x07, 0x03, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
-    motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[0].Init(&hfdcan2, 0x00, 0x10, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[1].Init(&hfdcan2, 0x01, 0x11, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[2].Init(&hfdcan2, 0x02, 0x12, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[3].Init(&hfdcan2, 0x03, 0x13, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
     // 转向4310
     motor_dm[0].Set_K_P(20.0f);
@@ -63,10 +63,13 @@ void Class_YvntaiArm::Init()
 
     // 上电保存零点
     motor_dm[0].FDCAN_Send_Enter();
+    HAL_Delay(100);
     motor_dm[1].FDCAN_Send_Enter();
+    HAL_Delay(100);
     motor_dm[2].FDCAN_Send_Enter();
+    HAL_Delay(100);
     motor_dm[3].FDCAN_Send_Enter();
-    HAL_Delay(500);
+    HAL_Delay(100);
 
     // 从当前位置开始规划
     Arm_Solve_FK();
@@ -120,7 +123,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
 
     target_motor_angle[0] = -target_out_angle[0] * 2.0f;
-    target_motor_angle[1] = -target_out_angle[1] * (47.0f / 25.0f);
+    target_motor_angle[1] = -target_out_angle[1] * 2.0f;
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
 
@@ -129,7 +132,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     target_out_torque[2] = M2_3 * G * P2_3 * sinf(target_out_angle[1] + target_out_angle[2]) + M3_UP * G * (P2_3 * sinf(target_out_angle[1] + target_out_angle[2]) + P3_UP * sinf(target_out_angle[1] + target_out_angle[2] + target_out_angle[3]));
     target_out_torque[3] = M3_UP * G * P3_UP * sinf(target_out_angle[1] + target_out_angle[2] + target_out_angle[3]);
 
-    target_motor_torque[1] = target_out_torque[1] / (47.0f / 25.0f);
+    target_motor_torque[1] = target_out_torque[1] / 2.0f;
     target_motor_torque[2] = -target_out_torque[2];
     target_motor_torque[3] = -target_out_torque[3];
 }
@@ -143,7 +146,7 @@ void Class_YvntaiArm::Arm_Solve_FK()
     current_motor_angle[3] = motor_dm[3].Get_Now_Angle(); // 手腕
 
     current_out_angle[0] = -current_motor_angle[0] / 2.0f;
-    current_out_angle[1] = -current_motor_angle[1] / (47.0f / 25.0f);
+    current_out_angle[1] = -current_motor_angle[1] / 2.0f;
     current_out_angle[2] = current_motor_angle[2];
     current_out_angle[3] = current_motor_angle[3];
 
@@ -160,8 +163,8 @@ void Class_YvntaiArm::Arm_Solve_FK()
 void Class_YvntaiArm::Arm_Drive_Motors()
 {
     // 输出值限幅
-    Math_Constrain(&target_motor_angle[0], -1.9f, 6.0f);
-    Math_Constrain(&target_motor_angle[1], -1.4f, 3.14f);
+    Math_Constrain(&target_motor_angle[0], -7.0f, 0.1f);
+    Math_Constrain(&target_motor_angle[1], -1.0f, 4.0f);
     Math_Constrain(&target_motor_angle[2], -2.0f, 0.0f);
     Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);
 

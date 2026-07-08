@@ -11,7 +11,7 @@
 
 #define D1_2 355.0f
 #define D2_3 365.0f
-#define D3_UP 220.0f
+#define D3_UP 230.0f
 
 #define G 9.81f
 #define P1_2 0.2375f
