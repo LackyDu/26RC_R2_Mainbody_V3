@@ -22,6 +22,9 @@
 #define M2_3 0.617f
 #define M3_UP 0.26f
 
+#define Pump_Enable HAL_GPIO_WritePin(GPIOE,GPIO_PIN_9,GPIO_PIN_SET);
+#define Pump_Disable HAL_GPIO_WritePin(GPIOE,GPIO_PIN_9,GPIO_PIN_RESET);
+
 extern uint8_t flag_catch200_begin;
 extern uint8_t flag_catch_deg200_begin;
 extern uint8_t flag_catch400_begin;
@@ -36,11 +39,12 @@ enum Enum_Up_Mode
 class Class_YvntaiArm
 {
 public:
-    uint8_t KFS_Count;
+    uint8_t KFS_Count = 0;
     uint8_t KFS_Flag;
 
     Enum_Up_Mode up_mode;
     bool is_circle_mode = false;
+    float radius;
     Class_Motor_DM_Normal motor_dm[5];
     Class_CubicPlanner CubicPlanner_x;
     Class_CubicPlanner CubicPlanner_y;
