@@ -40,10 +40,12 @@ public:
     uint8_t KFS_Flag;
 
     Enum_Up_Mode up_mode;
+    bool is_circle_mode = false;
     Class_Motor_DM_Normal motor_dm[5];
     Class_CubicPlanner CubicPlanner_x;
     Class_CubicPlanner CubicPlanner_y;
     Class_CubicPlanner CubicPlanner_z;
+    Class_CubicPlanner CubicPlanner_angle;
     Class_CubicPlanner CubicPlanner_towards;
 
     float target_x = 0.0f, target_y = 0.0f, target_z = 0.0f, target_r = 0.0f;

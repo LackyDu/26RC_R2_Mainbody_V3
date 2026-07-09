@@ -181,9 +181,9 @@ void Vofa_Transmit_Task(void* argument)
     TickType_t xLastWakeTime = xTaskGetTickCount();
     while (1)
     {
-        tempFloat[0] = R2.YvntaiArm.CubicPlanner_x.Get_Out_Pos();
-        tempFloat[1] = R2.YvntaiArm.CubicPlanner_y.Get_Out_Pos();
-        tempFloat[2] = R2.YvntaiArm.CubicPlanner_z.Get_Out_Pos();
+        tempFloat[0] = R2.YvntaiArm.target_x;
+        tempFloat[1] = R2.YvntaiArm.target_y;
+        tempFloat[2] = R2.YvntaiArm.target_z;
         // tempFloat[3] = R2.YvntaiArm.CubicPlanner_towards.Get_Out_Pos();
         // tempFloat[4] = R2.YvntaiArm.target_motor_angle[0];
         // tempFloat[5] = R2.YvntaiArm.target_motor_angle[1];
