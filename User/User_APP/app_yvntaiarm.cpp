@@ -1,4 +1,5 @@
 #include "app_yvntaiarm.h"
+#include "vofa_setting.h"
 
 uint8_t flag_catch200_begin = 0;
 uint8_t flag_catch_deg200_begin = 0;
@@ -9,6 +10,7 @@ uint8_t flag_catch400_begin = 0;
 //========================================================================
 void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
 {
+    static uint8_t a;
     if (flag_catch200_begin)
     {
         Arm_Catch_200();
@@ -24,6 +26,11 @@ void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
         Arm_Catch_400();
         flag_catch400_begin = 0;
     }
+    else if (!a && VofaData[18])
+    {
+        Arm_Receive_KFS();
+    }
+    a = VofaData[18];
 }
 
 void Class_YvntaiArm::Arm_Catch_200()
@@ -92,10 +99,92 @@ void Class_YvntaiArm::Arm_Catch_400()
 
 void Class_YvntaiArm::Arm_Receive_KFS()
 {
-    if (KFS_Count >= 1)
-    {
-        return;
-    }
+    // if (KFS_Count >= 1)
+    // {
+    //     return;
+    // }
+    // 竖起来归位
+    up_mode = MODE_HIGH;
+    CubicPlanner_x.Set_Target_t(300.0f, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(800.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
+
+    // ========================================================
+    // 开始走平滑半圆：从 (300, 0) 经过 (0, 300) 到 (-300, 0)
+    // 细分为 12 段，每段 15度，耗时 0.125 秒(125ms)，带瞬时切线速度前馈
+    // ========================================================
+
+    // 1. 转到 15 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(289.8f, -162.6f, 0.125f); // Pos: 300*cos(15), Vel: -628.3*sin(15)
+    CubicPlanner_y.Set_Target_t(77.6f,   606.9f, 0.125f); // Pos: 300*sin(15), Vel:  628.3*cos(15)
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 2. 转到 30 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(259.8f, -314.2f, 0.125f); // Pos: 300*cos(30), Vel: -628.3*sin(30)
+    CubicPlanner_y.Set_Target_t(150.0f,  544.1f, 0.125f); // Pos: 300*sin(30), Vel:  628.3*cos(30)
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 3. 转到 45 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(212.1f, -444.3f, 0.125f); // Pos: 300*cos(45), Vel: -628.3*sin(45)
+    CubicPlanner_y.Set_Target_t(212.1f,  444.3f, 0.125f); // Pos: 300*sin(45), Vel:  628.3*cos(45)
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 4. 转到 60 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(150.0f, -544.1f, 0.125f); // Pos: 300*cos(60), Vel: -628.3*sin(60)
+    CubicPlanner_y.Set_Target_t(259.8f,  314.2f, 0.125f); // Pos: 300*sin(60), Vel:  628.3*cos(60)
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 5. 转到 75 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(77.6f,  -606.9f, 0.125f); // Pos: 300*cos(75), Vel: -628.3*sin(75)
+    CubicPlanner_y.Set_Target_t(289.8f,  162.6f, 0.125f); // Pos: 300*sin(75), Vel:  628.3*cos(75)
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 6. 转到 90 度 (0.125s) - 经过中点 (0, 300)
+    CubicPlanner_x.Set_Target_t(0.0f,   -628.3f, 0.125f); // Pos: 300*cos(90), Vel: -628.3*sin(90)
+    CubicPlanner_y.Set_Target_t(300.0f,  0.0f,   0.125f); // Pos: 300*sin(90), Vel:  628.3*cos(90)
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 7. 转到 105 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(-77.6f, -606.9f, 0.125f); // Pos: 300*cos(105), Vel: -628.3*sin(105)
+    CubicPlanner_y.Set_Target_t(289.8f, -162.6f, 0.125f); // Pos: 300*sin(105), Vel:  628.3*cos(105)
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 8. 转到 120 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(-150.0f, -544.1f, 0.125f); // Pos: 300*cos(120), Vel: -628.3*sin(120)
+    CubicPlanner_y.Set_Target_t(259.8f,  -314.2f, 0.125f); // Pos: 300*sin(120), Vel:  628.3*cos(120)
+    CubicPlanner_z.Set_Target_t(800.0f,   0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 9. 转到 135 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(-212.1f, -444.3f, 0.125f); // Pos: 300*cos(135), Vel: -628.3*sin(135)
+    CubicPlanner_y.Set_Target_t(212.1f,  -444.3f, 0.125f); // Pos: 300*sin(135), Vel:  628.3*cos(135)
+    CubicPlanner_z.Set_Target_t(800.0f,   0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 10. 转到 150 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(-259.8f, -314.2f, 0.125f); // Pos: 300*cos(150), Vel: -628.3*sin(150)
+    CubicPlanner_y.Set_Target_t(150.0f,  -544.1f, 0.125f); // Pos: 300*sin(150), Vel:  628.3*cos(150)
+    CubicPlanner_z.Set_Target_t(800.0f,   0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 11. 转到 165 度 (0.125s)
+    CubicPlanner_x.Set_Target_t(-289.8f, -162.6f, 0.125f); // Pos: 300*cos(165), Vel: -628.3*sin(165)
+    CubicPlanner_y.Set_Target_t(77.6f,   -606.9f, 0.125f); // Pos: 300*sin(165), Vel:  628.3*cos(165)
+    CubicPlanner_z.Set_Target_t(800.0f,   0.0f,   0.125f);
+    vTaskDelay(125);
+
+    // 12. 转到 180 度 (0.125s) - 到达终点 (-300, 0)
+    CubicPlanner_x.Set_Target_t(-300.0f, 0.0f, 0.125f);
+    CubicPlanner_y.Set_Target_t(0.0f,    0.0f, 0.125f);
+    CubicPlanner_z.Set_Target_t(800.0f,  0.0f, 0.125f);
+    vTaskDelay(125);
 }
 
 //========================================================================
@@ -113,8 +202,8 @@ void Class_YvntaiArm::Init()
     motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
     // 转向4310
-    motor_dm[0].Set_K_P(20.0f);
-    motor_dm[0].Set_K_D(1.0f);
+    motor_dm[0].Set_K_P(10.0f);
+    motor_dm[0].Set_K_D(0.2f);
     // 底4340
     motor_dm[1].Set_K_P(120.0f);
     motor_dm[1].Set_K_D(2.0f);
@@ -186,7 +275,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
 
     Calculate_Yvntai_Angle();
-    target_motor_angle[0] = -target_out_angle[0] * 2.0f;
+    target_motor_angle[0] = -target_out_angle[0] * 2.12f;
     target_motor_angle[1] = -target_out_angle[1] * 2.0f;
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
@@ -194,31 +283,24 @@ void Class_YvntaiArm::Arm_Solve_IK()
 
 void Class_YvntaiArm::Calculate_Yvntai_Angle()
 {
-    const float YAW_LIMIT_MAX = 0.0f;
+    const float YAW_LIMIT_MAX = 0;
     const float YAW_LIMIT_MIN = -PI;
 
     float target_yaw = -atan2f(target_y, target_x);
     if (target_yaw > PI) target_yaw -= 2.0f * PI;
     if (target_yaw < -PI) target_yaw += 2.0f * PI;
 
-    // 走最短路径
-    float delta_yaw = target_yaw - current_out_angle[0];
-    if (delta_yaw > PI)
+    if (target_yaw > 0.0f)
     {
-        target_yaw -= 2.0f * PI;
-    }
-    else if (delta_yaw < -PI)
-    {
-        target_yaw += 2.0f * PI;
-    }
-
-    if (target_yaw > YAW_LIMIT_MAX)
-    {
-        target_yaw -= 2.0f * PI;
-    }
-    else if (target_yaw < YAW_LIMIT_MIN)
-    {
-        target_yaw += 2.0f * PI;
+        // 如果目标点落在了死区里，判断离哪边更近
+        if (target_yaw < PI / 2.0f)
+        {
+            target_yaw = 0.0f;
+        }
+        else
+        {
+            target_yaw = PI;
+        }
     }
 
     Math_Constrain(&target_yaw, YAW_LIMIT_MIN, YAW_LIMIT_MAX);
@@ -279,7 +361,7 @@ void Class_YvntaiArm::Arm_Solve_FK()
     current_motor_angle[2] = motor_dm[2].Get_Now_Angle(); // 小臂
     current_motor_angle[3] = motor_dm[3].Get_Now_Angle(); // 手腕
 
-    current_out_angle[0] = -current_motor_angle[0] / 2.0f;
+    current_out_angle[0] = -current_motor_angle[0] / 2.12f;
     current_out_angle[1] = -current_motor_angle[1] / 2.0f;
     current_out_angle[2] = current_motor_angle[2];
     current_out_angle[3] = current_motor_angle[3];
@@ -297,7 +379,7 @@ void Class_YvntaiArm::Arm_Solve_FK()
 void Class_YvntaiArm::Arm_Drive_Motors()
 {
     // 输出值限幅
-    Math_Constrain(&target_motor_angle[0], -7.0f, 0.0f);
+    Math_Constrain(&target_motor_angle[0], 0.0f, 7.0f);
     Math_Constrain(&target_motor_angle[1], -1.0f, 4.0f);
     Math_Constrain(&target_motor_angle[2], -2.0f, 0.0f);
     Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);
