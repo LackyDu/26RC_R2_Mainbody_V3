@@ -62,7 +62,7 @@ void Class_YvntaiArm::Arm_Catch_DEG200()
     vTaskDelay(2000);
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(-100.0f, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(-160.0f, 0.0f, 1.0f);
     vTaskDelay(1200);
     KFS_Count++;
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
@@ -120,7 +120,7 @@ void Class_YvntaiArm::Arm_Receive_KFS()
     up_mode = MODE_NOMAL;
     vTaskDelay(500);
     CubicPlanner_x.Set_Target_t(-220.0f, 0.0f, 2.0f);
-    CubicPlanner_z.Set_Target_t(500.0f, 0.0f, 2.0f);
+    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 2.0f);
     vTaskDelay(2000);
 
     Pump_Disable;
