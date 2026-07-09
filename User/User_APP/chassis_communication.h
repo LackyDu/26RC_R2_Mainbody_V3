@@ -25,6 +25,7 @@ extern uint8_t flag_assemble_over; // 对接完成
 extern uint8_t flag_vision_receive; // 收到视觉坐标数据
 extern uint8_t flag_catch_deg200_begin;
 extern uint8_t flag_catch200_begin;
+extern uint8_t flag_catch400_begin;
 extern uint8_t flag_weaponhead_start;
 // 视觉坐标
 extern float vision_pos_x;

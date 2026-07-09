@@ -59,8 +59,10 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define POWER_5V_Pin GPIO_PIN_15
 #define POWER_5V_GPIO_Port GPIOC
-#define Arm_Pump_Pin GPIO_PIN_9
-#define Arm_Pump_GPIO_Port GPIOE
+#define pressure_gauge_Pin GPIO_PIN_0
+#define pressure_gauge_GPIO_Port GPIOA
+#define arm_pump_Pin GPIO_PIN_9
+#define arm_pump_GPIO_Port GPIOE
 #define weaponhead_Pin GPIO_PIN_13
 #define weaponhead_GPIO_Port GPIOE
 

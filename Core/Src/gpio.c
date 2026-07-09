@@ -48,15 +48,15 @@ void MX_GPIO_Init(void)
   __HAL_RCC_GPIOE_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
+  __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
-  __HAL_RCC_GPIOA_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(POWER_5V_GPIO_Port, POWER_5V_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOE, Arm_Pump_Pin|weaponhead_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOE, arm_pump_Pin|weaponhead_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : POWER_5V_Pin */
   GPIO_InitStruct.Pin = POWER_5V_Pin;
@@ -65,8 +65,14 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(POWER_5V_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : Arm_Pump_Pin weaponhead_Pin */
-  GPIO_InitStruct.Pin = Arm_Pump_Pin|weaponhead_Pin;
+  /*Configure GPIO pin : pressure_gauge_Pin */
+  GPIO_InitStruct.Pin = pressure_gauge_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(pressure_gauge_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : arm_pump_Pin weaponhead_Pin */
+  GPIO_InitStruct.Pin = arm_pump_Pin|weaponhead_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;

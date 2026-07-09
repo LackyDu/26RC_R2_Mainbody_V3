@@ -4,6 +4,7 @@
 uint8_t flag_catch200_begin = 0;
 uint8_t flag_catch_deg200_begin = 0;
 uint8_t flag_catch400_begin = 0;
+uint8_t flag_catch0 = 0;
 
 //========================================================================
 //=========================== 以下是云台臂控制相关 =============================
@@ -46,7 +47,9 @@ void Class_YvntaiArm::Arm_Catch_200()
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(220.0f, 0.0f, 1.0f);
     vTaskDelay(1500);
-    KFS_Count++;
+
+    Arm_Catched_Judgement(220.0f);
+
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(300.0f, 300.0f, 1.0f);
@@ -69,7 +72,9 @@ void Class_YvntaiArm::Arm_Catch_DEG200()
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(-160.0f, 0.0f, 1.0f);
     vTaskDelay(1500);
-    KFS_Count++;
+
+    Arm_Catched_Judgement(-160.0f);
+
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(0.0f, 300.0f, 1.0f);
@@ -90,8 +95,10 @@ void Class_YvntaiArm::Arm_Catch_400()
     CubicPlanner_x.Set_Target_t(630.0f, 0.0f, 0.5f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
     CubicPlanner_z.Set_Target_t(500.0f, 0.0f, 0.5f);
-    vTaskDelay(600);
-    KFS_Count++;
+    vTaskDelay(1000);
+
+    Arm_Catched_Judgement(500.0f);
+
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.5f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
     CubicPlanner_z.Set_Target_t(505.0f, 0.0f, 0.5f);
@@ -100,6 +107,23 @@ void Class_YvntaiArm::Arm_Catch_400()
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.5f);
     CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.5f);
     vTaskDelay(1500);
+}
+
+void Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
+{
+    if ((uint8_t)Is_Sucked)
+    {
+        KFS_Count++;
+    }
+    else
+    {
+        CubicPlanner_z.Set_Target_t(target_z - 10.0f, 0.0f, 0.5f);
+        vTaskDelay(1000);
+        if ((uint8_t)Is_Sucked)
+        {
+            KFS_Count++;
+        }
+    }
 }
 
 void Class_YvntaiArm::Arm_Receive_KFS()
@@ -192,7 +216,7 @@ void Class_YvntaiArm::Init()
 void Class_YvntaiArm::Arm_Solve_IK()
 {
     // =================末端模式控制=================
-    if (up_mode == MODE_NOMAL) CubicPlanner_towards.Set_Target_t(PI / 2.0f, 0.0f, 1.5f);
+    if (up_mode == MODE_NOMAL) CubicPlanner_towards.Set_Target_t((92.0f / 90.0f) * PI / 2.0f, 0.0f, 1.5f);
     else if (up_mode == MODE_HIGH) CubicPlanner_towards.Set_Target_t(0.0f, 0.0f, 1.5f);
 
     // =================末端长度反推手腕位置=================
@@ -232,7 +256,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
 
     Calculate_Yvntai_Angle();
-    target_motor_angle[0] = -target_out_angle[0] * 2.12f;
+    target_motor_angle[0] = -target_out_angle[0] * 2.17f;
     target_motor_angle[1] = -target_out_angle[1] * 2.0f;
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
@@ -318,7 +342,7 @@ void Class_YvntaiArm::Arm_Solve_FK()
     current_motor_angle[2] = motor_dm[2].Get_Now_Angle(); // 小臂
     current_motor_angle[3] = motor_dm[3].Get_Now_Angle(); // 手腕
 
-    current_out_angle[0] = -current_motor_angle[0] / 2.12f;
+    current_out_angle[0] = -current_motor_angle[0] / 2.17f;
     current_out_angle[1] = -current_motor_angle[1] / 2.0f;
     current_out_angle[2] = current_motor_angle[2];
     current_out_angle[3] = current_motor_angle[3];

@@ -24,6 +24,7 @@
 
 #define Pump_Enable HAL_GPIO_WritePin(GPIOE,GPIO_PIN_9,GPIO_PIN_SET);
 #define Pump_Disable HAL_GPIO_WritePin(GPIOE,GPIO_PIN_9,GPIO_PIN_RESET);
+#define Is_Sucked (HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_0)==GPIO_PIN_RESET)
 
 extern uint8_t flag_catch200_begin;
 extern uint8_t flag_catch_deg200_begin;
@@ -65,6 +66,7 @@ public:
     void Arm_Catch_DEG200();
     void Arm_Catch_400();
     void Arm_Receive_KFS();
+    void Arm_Catched_Judgement(float target_z);
     void Init();
     void Arm_Solve_IK();
     void Calculate_Yvntai_Angle();
