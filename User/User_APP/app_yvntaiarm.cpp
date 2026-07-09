@@ -3,6 +3,7 @@
 uint8_t flag_catch200_begin = 0;
 uint8_t flag_catch_deg200_begin = 0;
 uint8_t flag_catch400_begin = 0;
+
 //========================================================================
 //=========================== 以下是云台臂控制相关 =============================
 //========================================================================
@@ -35,6 +36,7 @@ void Class_YvntaiArm::Arm_Catch_200()
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(290.0f, 0.0f, 1.0f);
     vTaskDelay(1200);
+    KFS_Count++;
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(390.0f, 300.0f, 1.0f);
@@ -56,6 +58,7 @@ void Class_YvntaiArm::Arm_Catch_DEG200()
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(-100.0f, 0.0f, 1.0f);
     vTaskDelay(1200);
+    KFS_Count++;
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(0.0f, 300.0f, 1.0f);
@@ -70,20 +73,29 @@ void Class_YvntaiArm::Arm_Catch_400()
 {
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.5f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.5f);
-    CubicPlanner_z.Set_Target_t(520.0f, -300.0f, 1.5f);
+    CubicPlanner_z.Set_Target_t(505.0f, 0.0f, 1.5f);
     vTaskDelay(1500);
-    CubicPlanner_x.Set_Target_t(630.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(500.0f, 0.0f, 0.8f);
-    vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(520.0f, 300.0f, 0.8f);
-    vTaskDelay(800);
+    CubicPlanner_x.Set_Target_t(630.0f, 0.0f, 0.5f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
+    CubicPlanner_z.Set_Target_t(500.0f, 0.0f, 0.5f);
+    vTaskDelay(600);
+    KFS_Count++;
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.5f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
+    CubicPlanner_z.Set_Target_t(505.0f, 0.0f, 0.5f);
+    vTaskDelay(500);
     CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.5f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.5f);
     CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.5f);
     vTaskDelay(1500);
+}
+
+void Class_YvntaiArm::Arm_Receive_KFS()
+{
+    if (KFS_Count >= 1)
+    {
+        return;
+    }
 }
 
 //========================================================================
@@ -95,10 +107,10 @@ void Class_YvntaiArm::Arm_Catch_400()
 void Class_YvntaiArm::Init()
 {
     // 达妙电机初始化
-    motor_dm[0].Init(&hfdcan2, 0x00, 0x10, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
-    motor_dm[1].Init(&hfdcan2, 0x01, 0x11, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
-    motor_dm[2].Init(&hfdcan2, 0x02, 0x12, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
-    motor_dm[3].Init(&hfdcan2, 0x03, 0x13, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[0].Init(&hfdcan2, 0x05, 0x01, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[1].Init(&hfdcan2, 0x06, 0x02, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[2].Init(&hfdcan2, 0x07, 0x03, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
+    motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
     // 转向4310
     motor_dm[0].Set_K_P(20.0f);
@@ -169,15 +181,48 @@ void Class_YvntaiArm::Arm_Solve_IK()
     float angle_center_base = atan2f(wrist_z, wrist_r);
 
     // 计算目标角度
-    target_out_angle[0] = -atan2f(target_y, target_x);
     target_out_angle[1] = angle_upper_center + angle_center_base - 90.0f * DEG_TO_RAD;
     target_out_angle[2] = -(180.0f * DEG_TO_RAD - angle_upper_fore);
     target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
 
+    Calculate_Yvntai_Angle();
     target_motor_angle[0] = -target_out_angle[0] * 2.0f;
     target_motor_angle[1] = -target_out_angle[1] * 2.0f;
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
+}
+
+void Class_YvntaiArm::Calculate_Yvntai_Angle()
+{
+    const float YAW_LIMIT_MAX = 0.0f;
+    const float YAW_LIMIT_MIN = -PI;
+
+    float target_yaw = -atan2f(target_y, target_x);
+    if (target_yaw > PI) target_yaw -= 2.0f * PI;
+    if (target_yaw < -PI) target_yaw += 2.0f * PI;
+
+    // 走最短路径
+    float delta_yaw = target_yaw - current_out_angle[0];
+    if (delta_yaw > PI)
+    {
+        target_yaw -= 2.0f * PI;
+    }
+    else if (delta_yaw < -PI)
+    {
+        target_yaw += 2.0f * PI;
+    }
+
+    if (target_yaw > YAW_LIMIT_MAX)
+    {
+        target_yaw -= 2.0f * PI;
+    }
+    else if (target_yaw < YAW_LIMIT_MIN)
+    {
+        target_yaw += 2.0f * PI;
+    }
+
+    Math_Constrain(&target_yaw, YAW_LIMIT_MIN, YAW_LIMIT_MAX);
+    target_out_angle[0] = target_yaw;
 }
 
 void Class_YvntaiArm::Static_Equilibrium()
@@ -252,7 +297,7 @@ void Class_YvntaiArm::Arm_Solve_FK()
 void Class_YvntaiArm::Arm_Drive_Motors()
 {
     // 输出值限幅
-    Math_Constrain(&target_motor_angle[0], -7.0f, 0.1f);
+    Math_Constrain(&target_motor_angle[0], -7.0f, 0.0f);
     Math_Constrain(&target_motor_angle[1], -1.0f, 4.0f);
     Math_Constrain(&target_motor_angle[2], -2.0f, 0.0f);
     Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);

@@ -105,7 +105,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
 void Class_WeaponHead::Init()
 {
     // 达妙4310初始化
-    motor_dm.Init(&hfdcan2, 0x04, 0x14, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 30.0f, 10.0f, 10.261194f);
+    motor_dm.Init(&hfdcan2, 0x0A, 0x1A, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 30.0f, 10.0f, 10.261194f);
     motor_dm.Set_K_P(100.0f);
     motor_dm.Set_K_D(0.9f);
 

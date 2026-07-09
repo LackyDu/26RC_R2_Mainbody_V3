@@ -71,27 +71,27 @@ void Device_FDCAN2_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
     {
         switch (FDCAN_RxMessage->Header.Identifier)
         {
-        case (0x00):
+        case (0x05):
             {
                 R2.YvntaiArm.motor_dm[0].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
-        case (0x01):
+        case (0x06):
             {
                 R2.YvntaiArm.motor_dm[1].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
-        case(0x02):
+        case(0x07):
             {
                 R2.YvntaiArm.motor_dm[2].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
-        case(0x03):
+        case(0x08):
             {
                 R2.YvntaiArm.motor_dm[3].FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
-        case(0x04):
+        case(0x0A):
             {
                 R2.WeaponHead.motor_dm.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
@@ -184,20 +184,20 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[0] = R2.YvntaiArm.CubicPlanner_x.Get_Out_Pos();
         tempFloat[1] = R2.YvntaiArm.CubicPlanner_y.Get_Out_Pos();
         tempFloat[2] = R2.YvntaiArm.CubicPlanner_z.Get_Out_Pos();
-        tempFloat[3] = R2.YvntaiArm.CubicPlanner_towards.Get_Out_Pos();
-        tempFloat[4] = R2.YvntaiArm.target_motor_angle[0];
-        tempFloat[5] = R2.YvntaiArm.target_motor_angle[1];
-        tempFloat[6] = R2.YvntaiArm.target_motor_angle[2];
-        tempFloat[7] = R2.YvntaiArm.target_motor_angle[3];
-        tempFloat[8] = R2.YvntaiArm.motor_dm[0].Get_Now_Angle();
-        tempFloat[9] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
-        tempFloat[10] = R2.YvntaiArm.motor_dm[2].Get_Now_Angle();
-        tempFloat[11] = R2.YvntaiArm.motor_dm[3].Get_Now_Angle();
-        tempFloat[12] = R2.YvntaiArm.current_x;
-        tempFloat[13] = R2.YvntaiArm.current_y;
-        tempFloat[14] = R2.YvntaiArm.current_z;
+        // tempFloat[3] = R2.YvntaiArm.CubicPlanner_towards.Get_Out_Pos();
+        // tempFloat[4] = R2.YvntaiArm.target_motor_angle[0];
+        // tempFloat[5] = R2.YvntaiArm.target_motor_angle[1];
+        // tempFloat[6] = R2.YvntaiArm.target_motor_angle[2];
+        // tempFloat[7] = R2.YvntaiArm.target_motor_angle[3];
+        // tempFloat[8] = R2.YvntaiArm.motor_dm[0].Get_Now_Angle();
+        // tempFloat[9] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
+        // tempFloat[10] = R2.YvntaiArm.motor_dm[2].Get_Now_Angle();
+        // tempFloat[11] = R2.YvntaiArm.motor_dm[3].Get_Now_Angle();
+        tempFloat[3] = R2.YvntaiArm.current_x;
+        tempFloat[4] = R2.YvntaiArm.current_y;
+        tempFloat[5] = R2.YvntaiArm.current_z;
 
-        Vofa_Transmit(&huart1, 15);
+        Vofa_Transmit(&huart1, 6);
 
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
     }

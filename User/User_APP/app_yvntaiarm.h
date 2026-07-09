@@ -58,8 +58,10 @@ public:
     void Arm_Catch_200();
     void Arm_Catch_DEG200();
     void Arm_Catch_400();
+    void Arm_Receive_KFS();
     void Init();
     void Arm_Solve_IK();
+    void Calculate_Yvntai_Angle();
     void Static_Equilibrium();
     void Arm_Solve_FK();
     void Arm_Drive_Motors();
