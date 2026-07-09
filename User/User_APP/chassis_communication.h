@@ -18,15 +18,13 @@
 #define VISION_RX_HEADER 0x69
 #define VISION_RX_TAIL   0x96
 
-extern uint8_t ddd;
-
 // 标志位
 extern uint8_t flag_pick_begin; // 开始抓取
 extern uint8_t flag_assemble_begin; // 对接完成
 extern uint8_t flag_assemble_over; // 对接完成
 extern uint8_t flag_vision_receive; // 收到视觉坐标数据
-extern uint8_t flag_catch_state;
-extern uint8_t flag_put_state;
+extern uint8_t flag_catch_deg200_begin;
+extern uint8_t flag_catch200_begin;
 extern uint8_t flag_weaponhead_start;
 // 视觉坐标
 extern float vision_pos_x;

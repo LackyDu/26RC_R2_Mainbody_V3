@@ -198,7 +198,7 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[5] = R2.YvntaiArm.current_z;
         tempFloat[6] = R2.YvntaiArm.target_motor_angle[0];
         tempFloat[7] = R2.YvntaiArm.target_out_angle[0];
-        tempFloat[8] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
+        tempFloat[8] = flag_weaponhead_start;
 
         Vofa_Transmit(&huart1, 9);
 
@@ -213,9 +213,9 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
-        flag_catch200_begin = VofaData[15];
-        flag_catch_deg200_begin = VofaData[16];
-        flag_catch400_begin = VofaData[17];
+        // flag_catch200_begin = VofaData[15];
+        // flag_catch_deg200_begin = VofaData[16];
+        // flag_catch400_begin = VofaData[17];
         // R2.YvntaiArm.up_mode = (Enum_Up_Mode)VofaData[18];
         // R2.YvntaiArm.CubicPlanner_z.Set_Target_v(Vofa_Slider1 + 701.0f, 0.0f, 100.0f);
         // R2.YvntaiArm.CubicPlanner_y.Set_Target_v(Vofa_Slider2, 0.0f, 200.0f);

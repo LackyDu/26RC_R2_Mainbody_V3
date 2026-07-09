@@ -98,6 +98,14 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         {
             flag_assemble_over = 1;
         }
+        if (buffer[1] == 0x04)
+        {
+            flag_catch_deg200_begin = 1;
+        }
+        if (buffer[1] == 0x06)
+        {
+            flag_catch200_begin = 1;
+        }
         if (buffer[1] == 0x08)
         {
             flag_weaponhead_start = 1;

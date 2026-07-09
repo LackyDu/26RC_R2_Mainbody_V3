@@ -10,21 +10,26 @@ uint8_t flag_catch400_begin = 0;
 //========================================================================
 void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
 {
+    uint8_t buffer[3] = {CHASSIS_TX_HEADER, 0x05,CHASSIS_TX_TAIL};
+
     if (flag_catch200_begin)
     {
         Arm_Catch_200();
+        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
         flag_catch200_begin = 0;
         Arm_Receive_KFS();
     }
     else if (flag_catch_deg200_begin)
     {
         Arm_Catch_DEG200();
+        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
         flag_catch_deg200_begin = 0;
         Arm_Receive_KFS();
     }
     else if (flag_catch400_begin)
     {
         Arm_Catch_400();
+        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
         flag_catch400_begin = 0;
         Arm_Receive_KFS();
     }
@@ -39,8 +44,8 @@ void Class_YvntaiArm::Arm_Catch_200()
     vTaskDelay(1200);
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(230.0f, 0.0f, 1.0f);
-    vTaskDelay(2000);
+    CubicPlanner_z.Set_Target_t(220.0f, 0.0f, 1.0f);
+    vTaskDelay(1500);
     KFS_Count++;
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
@@ -63,7 +68,7 @@ void Class_YvntaiArm::Arm_Catch_DEG200()
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(-160.0f, 0.0f, 1.0f);
-    vTaskDelay(1200);
+    vTaskDelay(1500);
     KFS_Count++;
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
