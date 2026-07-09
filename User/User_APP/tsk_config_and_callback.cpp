@@ -198,7 +198,7 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[5] = R2.YvntaiArm.current_z;
         tempFloat[6] = R2.YvntaiArm.target_motor_angle[0];
         tempFloat[7] = R2.YvntaiArm.target_out_angle[0];
-        tempFloat[8] = R2.YvntaiArm.motor_dm[0].Get_Now_Angle();
+        tempFloat[8] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
 
         Vofa_Transmit(&huart1, 9);
 

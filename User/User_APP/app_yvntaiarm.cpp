@@ -116,6 +116,25 @@ void Class_YvntaiArm::Arm_Receive_KFS()
     CubicPlanner_x.CubicPlanner_Reset(target_x);
     CubicPlanner_y.CubicPlanner_Reset(target_y);
     is_circle_mode = false;
+    up_mode = MODE_NOMAL;
+    CubicPlanner_x.Set_Target_t(-250.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(700.0f, -200.0f, 0.8f);
+    vTaskDelay(800);
+    CubicPlanner_x.Set_Target_t(-220.0f, 0.0f, 1.5f);
+    CubicPlanner_z.Set_Target_t(500.0f, 0.0f, 1.5f);
+    vTaskDelay(2000);
+
+    CubicPlanner_x.Set_Target_t(-301.0f, 0.0f, 1.0f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
+    is_circle_mode = true;
+    CubicPlanner_angle.CubicPlanner_Reset(-PI);
+    CubicPlanner_angle.Set_Target_t(0.0f, 0.0f, 1.5f);
+    vTaskDelay(1600);
+    CubicPlanner_x.CubicPlanner_Reset(target_x);
+    CubicPlanner_y.CubicPlanner_Reset(target_y);
+    is_circle_mode = false;
 }
 
 //========================================================================
@@ -311,7 +330,7 @@ void Class_YvntaiArm::Arm_Drive_Motors()
 {
     // 输出值限幅
     Math_Constrain(&target_motor_angle[0], 0.0f, 7.0f);
-    Math_Constrain(&target_motor_angle[1], -1.0f, 4.0f);
+    Math_Constrain(&target_motor_angle[1], -1.85f, 4.0f);
     Math_Constrain(&target_motor_angle[2], -2.0f, 0.0f);
     Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);
 
