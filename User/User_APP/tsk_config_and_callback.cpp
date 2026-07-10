@@ -198,7 +198,7 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[5] = R2.YvntaiArm.current_z;
         tempFloat[6] = R2.YvntaiArm.target_motor_angle[0];
         tempFloat[7] = R2.YvntaiArm.KFS_Count;
-        tempFloat[8] = Is_Sucked;
+        tempFloat[8] = flag_weaponhead_over;
 
         Vofa_Transmit(&huart1, 9);
 
@@ -215,7 +215,8 @@ void Vofa_Control_Task(void* argument)
     {
         flag_catch200_begin = VofaData[15];
         flag_catch_deg200_begin = VofaData[16];
-        flag_catch400_begin = VofaData[17];
+        flag_put_begin = VofaData[17];
+        flag_catch0_begin = VofaData[18];
         // R2.YvntaiArm.up_mode = (Enum_Up_Mode)VofaData[18];
         // R2.YvntaiArm.CubicPlanner_z.Set_Target_v(Vofa_Slider1 + 701.0f, 0.0f, 100.0f);
         // R2.YvntaiArm.CubicPlanner_y.Set_Target_v(Vofa_Slider2, 0.0f, 200.0f);

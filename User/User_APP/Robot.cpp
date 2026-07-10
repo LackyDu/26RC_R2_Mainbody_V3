@@ -7,8 +7,7 @@
 #include "Robot.h"
 
 // 启动标志位
-uint8_t flag_weaponhead_start = 0;
-uint8_t flag_sliderarm_start = 1;
+uint8_t flag_weaponhead_start = 1;
 
 /**
  * @brief 控制交互端初始化

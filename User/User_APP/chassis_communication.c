@@ -110,14 +110,21 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         {
             flag_catch200_begin = 1;
         }
+        if (buffer[1] == 0x07)
+        {
+            flag_put_begin = 1;
+        }
         if (buffer[1] == 0x08)
         {
             flag_weaponhead_start = 1;
         }
-        // 0x09取地 0x07放二层
-        if (buffer[1] == 0x04|| buffer[1] == 0x05 ||buffer[1] == 0x06)
+        if (buffer[1] == 0x09)
         {
-            flag_weaponhead_start = 0;
+            flag_catch0_begin = 1;
+        }
+        if (buffer[1] == 0x04 || buffer[1] == 0x05 || buffer[1] == 0x06)
+        {
+            flag_weaponhead_over = 1;
         }
     }
 }

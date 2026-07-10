@@ -6,6 +6,7 @@
 
 // 标志位
 uint8_t flag_pick_begin = 0; // 开始抓取
+uint8_t flag_weaponhead_over = 0; // 一区抓取完成
 uint8_t flag_assemble_begin = 0; // 开始对接
 uint8_t flag_assemble_over = 0; // 对接完成
 uint8_t flag_vision_receive = 0; // 收到视觉坐标数据
@@ -14,13 +15,17 @@ float vision_pos_x = 0;
 
 void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
 {
-    if (!flag_weaponhead_start)
+    while (!flag_weaponhead_start)
+    {
+        vTaskDelay(10);
+    }
+    if (flag_weaponhead_over)
     {
         // 失能归位
         Gripper_Catch;
         CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
         CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
-        CubicPlanner_dm.Set_Target_t(0.0f, 0.0f, 1.0f);
+        CubicPlanner_dm.Set_Target_t(-PI, 0.0f, 1.0f);
     }
     else
     {
