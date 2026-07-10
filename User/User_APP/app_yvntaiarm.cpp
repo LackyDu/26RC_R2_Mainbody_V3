@@ -285,18 +285,18 @@ void Class_YvntaiArm::Init()
     motor_dm[2].Init(&hfdcan2, 0x07, 0x03, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
     motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
-    // // 转向4310
-    // motor_dm[0].Set_K_P(20.0f);
-    // motor_dm[0].Set_K_D(1.0f);
-    // // 底4340
-    // motor_dm[1].Set_K_P(120.0f);
-    // motor_dm[1].Set_K_D(2.0f);
-    // // 肘4340
-    // motor_dm[2].Set_K_P(120.0f);
-    // motor_dm[2].Set_K_D(5.0f);
-    // // 腕4310
-    // motor_dm[3].Set_K_P(80.0f);
-    // motor_dm[3].Set_K_D(2.0f);
+    // 转向4310
+    motor_dm[0].Set_K_P(20.0f);
+    motor_dm[0].Set_K_D(1.0f);
+    // 底4340
+    motor_dm[1].Set_K_P(120.0f);
+    motor_dm[1].Set_K_D(2.0f);
+    // 肘4340
+    motor_dm[2].Set_K_P(120.0f);
+    motor_dm[2].Set_K_D(5.0f);
+    // 腕4310
+    motor_dm[3].Set_K_P(80.0f);
+    motor_dm[3].Set_K_D(2.0f);
 
     // 上电保存零点
     motor_dm[0].FDCAN_Send_Enter();
@@ -435,9 +435,9 @@ void Class_YvntaiArm::Static_Equilibrium()
         target_out_torque[3] += t4 * 2.0f;
     }
 
-    // target_motor_torque[1] = target_out_torque[1] / -2.0f;
-    // target_motor_torque[2] = target_out_torque[2];
-    // target_motor_torque[3] = target_out_torque[3];
+    target_motor_torque[1] = target_out_torque[1] / -2.0f;
+    target_motor_torque[2] = target_out_torque[2];
+    target_motor_torque[3] = target_out_torque[3];
 }
 
 void Class_YvntaiArm::Arm_Solve_FK()
@@ -469,7 +469,7 @@ void Class_YvntaiArm::Arm_Drive_Motors()
     Math_Constrain(&target_motor_angle[0], 0.0f, 7.0f);
     Math_Constrain(&target_motor_angle[1], -1.85f, 4.0f);
     Math_Constrain(&target_motor_angle[2], -2.0f, 0.0f);
-    Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);
+    Math_Constrain(&target_motor_angle[3], -145.0f * DEG_TO_RAD, 145.0f * DEG_TO_RAD);
 
     // 三次多项式输入目标角度并计算
     motor_dm[0].Set_Control_Angle(target_motor_angle[0]);
