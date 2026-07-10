@@ -30,10 +30,10 @@ void Class_Robot::WeapponHead_YvntaiArm_Init_Pos()
     WeaponHead.CubicPlanner_dm.Set_Target_t(0.0f, 0.0f, 2.0f);
 
     // 云台臂初始化
-    YvntaiArm.CubicPlanner_x.Set_Target_t(30.0f, 0.0f, 2.0f);
+    YvntaiArm.CubicPlanner_x.Set_Target_t(10.0f, 0.0f, 2.0f);
     YvntaiArm.CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 2.0f);
-    YvntaiArm.CubicPlanner_z.Set_Target_t(600.0f, 0.0f, 2.0f);
-    YvntaiArm.up_mode = MODE_NOMAL;
+    YvntaiArm.CubicPlanner_z.Set_Target_t(300.0f, 0.0f, 2.0f);
+    YvntaiArm.up_mode = MODE_INIT;
 }
 
 /**

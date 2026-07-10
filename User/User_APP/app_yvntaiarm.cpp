@@ -7,6 +7,7 @@ uint8_t flag_catch400_begin = 0;
 uint8_t flag_catch0_begin = 0;
 uint8_t flag_put_begin = 0;
 uint8_t flag_put_over = 0;
+uint8_t flag_arm_init = 0;
 
 //========================================================================
 //=========================== 以下是云台臂控制相关 =============================
@@ -301,6 +302,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     else if (up_mode == MODE_HIGH) CubicPlanner_towards.Set_Target_t(0.0f, 0.0f, 1.2f);
     else if (up_mode == MODE_CATCH)CubicPlanner_towards.Set_Target_t(92.0f * DEG_TO_RAD, 0.0f, 1.2f);
     else if (up_mode == MODE_PUT)CubicPlanner_towards.Set_Target_t(-8.0f * DEG_TO_RAD, 0.0f, 1.2f);
+    else if (up_mode == MODE_INIT) CubicPlanner_towards.Set_Target_t(180.0f * DEG_TO_RAD, 0.0f, 1.2f);
 
     // =================末端长度反推手腕位置=================
     target_r = sqrtf(target_x * target_x + target_y * target_y);

@@ -39,6 +39,7 @@ enum Enum_Up_Mode
     MODE_HIGH,
     MODE_CATCH,
     MODE_PUT,
+    MODE_INIT,
 };
 
 class Class_YvntaiArm
