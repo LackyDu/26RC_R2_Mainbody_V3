@@ -39,50 +39,50 @@ void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
 void Class_YvntaiArm::Arm_Catch_200()
 {
     Pump_Enable;
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.2f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.2f);
-    CubicPlanner_z.Set_Target_t(300.0f, -300.0f, 1.2f);
-    vTaskDelay(1200);
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(220.0f, 0.0f, 1.0f);
-    vTaskDelay(1500);
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.8f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(300.0f, -500.0f, 0.8f);
+    vTaskDelay(800);
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.6f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(220.0f, 0.0f, 0.6f);
+    vTaskDelay(600);
 
     Arm_Catched_Judgement(220.0f);
 
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(300.0f, 300.0f, 1.0f);
-    vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.2f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.2f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.2f);
-    vTaskDelay(1200);
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.6f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(300.0f, 500.0f, 0.6f);
+    vTaskDelay(600);
+    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.8f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.8f);
+    vTaskDelay(800);
 }
 
 
 void Class_YvntaiArm::Arm_Catch_DEG200()
 {
     Pump_Enable;
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 2.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 2.0f);
-    CubicPlanner_z.Set_Target_t(0.0f, -300.0f, 2.0f);
-    vTaskDelay(2000);
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(-160.0f, 0.0f, 1.0f);
-    vTaskDelay(1500);
+    CubicPlanner_z.Set_Target_t(0.0f, -500.0f, 1.0f);
+    vTaskDelay(1000);
+    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.8f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(-160.0f, 0.0f, 0.8f);
+    vTaskDelay(800);
 
     Arm_Catched_Judgement(-160.0f);
 
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
+    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.8f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(0.0f, 500.0f, 0.8f);
+    vTaskDelay(800);
+    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(0.0f, 300.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
     vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 2.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 2.0f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 2.0f);
-    vTaskDelay(2000);
 }
 
 void Class_YvntaiArm::Arm_Catch_400()
@@ -109,11 +109,12 @@ void Class_YvntaiArm::Arm_Catch_400()
     vTaskDelay(1500);
 }
 
-void Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
+bool Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
 {
     if ((uint8_t)Is_Sucked)
     {
         KFS_Count++;
+        return true;
     }
     else
     {
@@ -122,7 +123,9 @@ void Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
         if ((uint8_t)Is_Sucked)
         {
             KFS_Count++;
+            return true;
         }
+        return false;
     }
 }
 
@@ -134,12 +137,12 @@ void Class_YvntaiArm::Arm_Receive_KFS()
     }
     // 竖起来归位
     up_mode = MODE_HIGH;
-    CubicPlanner_x.Set_Target_t(190.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(800.0f, 0.0f, 1.0f);
-    vTaskDelay(1500);
+    CubicPlanner_x.Set_Target_t(150.0f, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(850.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
 
     is_circle_mode = true;
-    radius = 190.0f;
+    radius = 150.0f;
     CubicPlanner_angle.CubicPlanner_Reset(0.0f);
     CubicPlanner_angle.Set_Target_t(-PI, 0.0f, 1.5f);
     vTaskDelay(1600);
@@ -147,22 +150,24 @@ void Class_YvntaiArm::Arm_Receive_KFS()
     CubicPlanner_y.CubicPlanner_Reset(target_y);
     is_circle_mode = false;
     up_mode = MODE_NOMAL;
-    vTaskDelay(500);
-    CubicPlanner_x.Set_Target_t(-220.0f, 0.0f, 2.0f);
-    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 2.0f);
-    vTaskDelay(2000);
+    CubicPlanner_z.Set_Target_t(700.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
+    CubicPlanner_x.Set_Target_t(-220.0f, 0.0f, 1.5f);
+    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 1.5f);
+    vTaskDelay(1500);
 
     Pump_Disable;
+    vTaskDelay(500);
 
-    CubicPlanner_x.Set_Target_t(-301.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    CubicPlanner_x.Set_Target_t(-301.0f, 0.0f, 0.8f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.88f);
+    vTaskDelay(800);
     is_circle_mode = true;
     radius = 301.0f;
     CubicPlanner_angle.CubicPlanner_Reset(-PI);
     CubicPlanner_angle.Set_Target_t(0.0f, 0.0f, 1.5f);
-    vTaskDelay(1600);
+    vTaskDelay(1500);
     CubicPlanner_x.CubicPlanner_Reset(target_x);
     CubicPlanner_y.CubicPlanner_Reset(target_y);
     is_circle_mode = false;
@@ -216,8 +221,8 @@ void Class_YvntaiArm::Init()
 void Class_YvntaiArm::Arm_Solve_IK()
 {
     // =================末端模式控制=================
-    if (up_mode == MODE_NOMAL) CubicPlanner_towards.Set_Target_t((92.0f / 90.0f) * PI / 2.0f, 0.0f, 1.5f);
-    else if (up_mode == MODE_HIGH) CubicPlanner_towards.Set_Target_t(0.0f, 0.0f, 1.5f);
+    if (up_mode == MODE_NOMAL) CubicPlanner_towards.Set_Target_t((92.0f / 90.0f) * PI / 2.0f, 0.0f, 1.2f);
+    else if (up_mode == MODE_HIGH) CubicPlanner_towards.Set_Target_t(0.0f, 0.0f, 1.2f);
 
     // =================末端长度反推手腕位置=================
     target_r = sqrtf(target_x * target_x + target_y * target_y);
@@ -321,7 +326,7 @@ void Class_YvntaiArm::Static_Equilibrium()
     target_out_torque[2] = G3 * 2.7f;
     target_out_torque[3] = G4;
 
-    if (KFS_Flag == 1)
+    if (Is_Sucked)
     {
         target_out_torque[0] = 0;
         target_out_torque[1] += t2 * 1.97f;

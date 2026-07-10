@@ -197,7 +197,7 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[4] = R2.YvntaiArm.current_y;
         tempFloat[5] = R2.YvntaiArm.current_z;
         tempFloat[6] = R2.YvntaiArm.target_motor_angle[0];
-        tempFloat[7] = R2.YvntaiArm.target_out_angle[0];
+        tempFloat[7] = R2.YvntaiArm.KFS_Count;
         tempFloat[8] = Is_Sucked;
 
         Vofa_Transmit(&huart1, 9);

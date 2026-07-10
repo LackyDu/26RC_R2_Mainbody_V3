@@ -41,7 +41,6 @@ class Class_YvntaiArm
 {
 public:
     uint8_t KFS_Count = 0;
-    uint8_t KFS_Flag;
 
     Enum_Up_Mode up_mode;
     bool is_circle_mode = false;
@@ -66,7 +65,7 @@ public:
     void Arm_Catch_DEG200();
     void Arm_Catch_400();
     void Arm_Receive_KFS();
-    void Arm_Catched_Judgement(float target_z);
+    bool Arm_Catched_Judgement(float target_z);
     void Init();
     void Arm_Solve_IK();
     void Calculate_Yvntai_Angle();
