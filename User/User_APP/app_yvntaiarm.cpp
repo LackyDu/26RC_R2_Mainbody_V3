@@ -112,8 +112,8 @@ void Class_YvntaiArm::Arm_First_Put_KFS()
 void Class_YvntaiArm::Arm_Put_KFS()
 {
     up_mode = MODE_PUT;
-    CubicPlanner_x.Set_Target_t(50.0f, 0.0f, 1.2f);
-    CubicPlanner_z.Set_Target_t(940.0f, 0.0f, 1.2f);
+    CubicPlanner_x.Set_Target_t(60.0f, 0.0f, 1.2f);
+    CubicPlanner_z.Set_Target_t(920.0f, 0.0f, 1.2f);
     vTaskDelay(1200);
 
     // 等待底盘到位
@@ -130,6 +130,7 @@ void Class_YvntaiArm::Arm_Put_KFS()
     HAL_UART_Transmit(&huart10, buffer2, 3, 0xff);
 
     // 恢复正常姿态
+    vTaskDelay(1000);
     up_mode = MODE_NOMAL;
     CubicPlanner_x.Set_Target_t(300.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
@@ -154,13 +155,13 @@ void Class_YvntaiArm::Ready_To_Get()
     is_circle_mode = false;
 
     up_mode = MODE_HIGH;
-    CubicPlanner_x.Set_Target_t(-300.0f, 0.0f, 1.2f);
-    CubicPlanner_z.Set_Target_t(850.0f, 0.0f, 1.2f);
-    vTaskDelay(1200);
+    CubicPlanner_x.Set_Target_t(-300.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(850.0f, -200.0f, 0.8f);
+    vTaskDelay(800);
 
-    CubicPlanner_x.Set_Target_t(-450.0f, 0.0f, 1.5f);
-    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 1.5f);
-    vTaskDelay(1500);
+    CubicPlanner_x.Set_Target_t(-450.0f, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
 
     Pump_Enable;
 }
