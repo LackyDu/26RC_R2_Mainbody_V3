@@ -37,6 +37,10 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
         // 等待抓取指令
         while (!(flag_pick_begin && Math_Abs(briter_x.Get_Now_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Now_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
         {
+            if (flag_weaponhead_over)
+            {
+                return;
+            }
             vTaskDelay(10);
         }
         flag_pick_begin = 0;
@@ -65,10 +69,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
             {
                 flag_assemble_over = 0;
                 Gripper_Release;
-                vTaskDelay(500);
-                uint8_t buffer3[3] = {CHASSIS_TX_HEADER, 0x03,CHASSIS_TX_TAIL};
-                HAL_UART_Transmit(&huart10, buffer3, 3, 0xff);
-                vTaskDelay(1000);
+                vTaskDelay(800);
                 break;
             }
             if (flag_assemble_begin)
