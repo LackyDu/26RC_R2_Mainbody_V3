@@ -7,13 +7,31 @@ uint8_t flag_catch400_begin = 0;
 uint8_t flag_catch0_begin = 0;
 uint8_t flag_put_begin = 0;
 uint8_t flag_put_over = 0;
-uint8_t flag_arm_init = 0;
+uint8_t flag_arm_init = 1;
 
 //========================================================================
 //=========================== 以下是云台臂控制相关 =============================
 //========================================================================
 void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
 {
+    // 等待取头信号将臂使能
+    while (!flag_weaponhead_start)
+    {
+        vTaskDelay(10);
+    }
+
+    // 首次运行回到准备位置
+    if (flag_arm_init)
+    {
+        flag_arm_init = 0;
+
+        up_mode = MODE_NOMAL;
+        CubicPlanner_x.Set_Target_t(300.0f, 0.0f, 2.0f);
+        CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 2.0f);
+        CubicPlanner_z.Set_Target_t(700.0f, 0.0f, 2.0f);
+    }
+
+    // 给底盘发送的数据
     uint8_t buffer[3] = {CHASSIS_TX_HEADER, 0x05,CHASSIS_TX_TAIL};
 
     if (flag_catch200_begin)
@@ -47,7 +65,6 @@ void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
     else if (flag_put_begin)
     {
         Arm_Put_KFS();
-        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
         flag_put_begin = 0;
     }
 }
@@ -243,6 +260,10 @@ void Class_YvntaiArm::Arm_Put_KFS()
     Pump_Disable;
     vTaskDelay(2000);
 
+    // 发送已经松开
+    uint8_t buffer[3] = {CHASSIS_TX_HEADER, 0x05,CHASSIS_TX_TAIL};
+    HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
+
     up_mode = MODE_NOMAL;
     CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
@@ -264,18 +285,18 @@ void Class_YvntaiArm::Init()
     motor_dm[2].Init(&hfdcan2, 0x07, 0x03, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
     motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
-    // 转向4310
-    motor_dm[0].Set_K_P(20.0f);
-    motor_dm[0].Set_K_D(1.0f);
-    // 底4340
-    motor_dm[1].Set_K_P(120.0f);
-    motor_dm[1].Set_K_D(2.0f);
-    // 肘4340
-    motor_dm[2].Set_K_P(120.0f);
-    motor_dm[2].Set_K_D(5.0f);
-    // 腕4310
-    motor_dm[3].Set_K_P(80.0f);
-    motor_dm[3].Set_K_D(2.0f);
+    // // 转向4310
+    // motor_dm[0].Set_K_P(20.0f);
+    // motor_dm[0].Set_K_D(1.0f);
+    // // 底4340
+    // motor_dm[1].Set_K_P(120.0f);
+    // motor_dm[1].Set_K_D(2.0f);
+    // // 肘4340
+    // motor_dm[2].Set_K_P(120.0f);
+    // motor_dm[2].Set_K_D(5.0f);
+    // // 腕4310
+    // motor_dm[3].Set_K_P(80.0f);
+    // motor_dm[3].Set_K_D(2.0f);
 
     // 上电保存零点
     motor_dm[0].FDCAN_Send_Enter();
@@ -314,9 +335,9 @@ void Class_YvntaiArm::Arm_Solve_IK()
     float center_sq = wrist_z * wrist_z + wrist_r * wrist_r;
     float center = sqrtf(center_sq);
 
-    float max_reach = D1_2 + D2_3;
-    float min_reach = Math_Abs(D1_2 - D2_3);
-    Math_Constrain(&center, min_reach, max_reach);
+    // float max_reach = D1_2 + D2_3;
+    // float min_reach = Math_Abs(D1_2 - D2_3);
+    // Math_Constrain(&center, min_reach, max_reach);
     center_sq = center * center;
 
     float d12_sq = D1_2 * D1_2;
@@ -414,9 +435,9 @@ void Class_YvntaiArm::Static_Equilibrium()
         target_out_torque[3] += t4 * 2.0f;
     }
 
-    target_motor_torque[1] = target_out_torque[1] / -2.0f;
-    target_motor_torque[2] = target_out_torque[2];
-    target_motor_torque[3] = target_out_torque[3];
+    // target_motor_torque[1] = target_out_torque[1] / -2.0f;
+    // target_motor_torque[2] = target_out_torque[2];
+    // target_motor_torque[3] = target_out_torque[3];
 }
 
 void Class_YvntaiArm::Arm_Solve_FK()
