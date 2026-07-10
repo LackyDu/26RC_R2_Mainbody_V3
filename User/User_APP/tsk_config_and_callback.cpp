@@ -205,10 +205,10 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
-        flag_catch200_begin = VofaData[15];
-        flag_catch_deg200_begin = VofaData[16];
-        flag_put_begin = VofaData[17];
-        flag_catch0_begin = VofaData[18];
+        // flag_catch200_begin = VofaData[15];
+        // flag_catch_deg200_begin = VofaData[16];
+        // flag_put_begin = VofaData[17];
+        // flag_catch0_begin = VofaData[18];
         // R2.YvntaiArm.up_mode = (Enum_Up_Mode)VofaData[18];
         // R2.YvntaiArm.CubicPlanner_z.Set_Target_v(Vofa_Slider1 + 701.0f, 0.0f, 100.0f);
         // R2.YvntaiArm.CubicPlanner_y.Set_Target_v(Vofa_Slider2, 0.0f, 200.0f);
