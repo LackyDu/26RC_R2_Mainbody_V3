@@ -26,9 +26,9 @@ void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
         flag_arm_init = 0;
 
         up_mode = MODE_NOMAL;
-        CubicPlanner_x.Set_Target_t(300.0f, 0.0f, 2.0f);
-        CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 2.0f);
-        CubicPlanner_z.Set_Target_t(700.0f, 0.0f, 2.0f);
+        CubicPlanner_x.Set_Target_t(300.0f, 0.0f, 1.5f);
+        CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.5f);
+        CubicPlanner_z.Set_Target_t(700.0f, 0.0f, 1.5f);
     }
 
     // 给底盘发送的数据
@@ -202,7 +202,7 @@ bool Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
 
 void Class_YvntaiArm::Arm_Receive_KFS()
 {
-    if (KFS_Count >= 1)
+    if (KFS_Count >= 2)
     {
         return;
     }
@@ -362,7 +362,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
 
     Calculate_Yvntai_Angle();
-    target_motor_angle[0] = -target_out_angle[0] * 2.17f;
+    target_motor_angle[0] = -target_out_angle[0] * (74.0f / 34.0f);
     target_motor_angle[1] = -target_out_angle[1] * 2.0f;
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
@@ -448,7 +448,7 @@ void Class_YvntaiArm::Arm_Solve_FK()
     current_motor_angle[2] = motor_dm[2].Get_Now_Angle(); // 小臂
     current_motor_angle[3] = motor_dm[3].Get_Now_Angle(); // 手腕
 
-    current_out_angle[0] = -current_motor_angle[0] / 2.17f;
+    current_out_angle[0] = -current_motor_angle[0] / (74.0f / 34.0f);
     current_out_angle[1] = -current_motor_angle[1] / 2.0f;
     current_out_angle[2] = current_motor_angle[2];
     current_out_angle[3] = current_motor_angle[3];

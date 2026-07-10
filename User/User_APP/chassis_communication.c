@@ -86,6 +86,7 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
     if (length != 3) return; // 底盘数据帧固定长度为 3
     if (buffer[0] == CHASSIS_RX_HEADER && buffer[2] == CHASSIS_RX_TAIL) //帧头帧尾判断
     {
+        // 0x01 取头
         if (buffer[1] == 0x01)
         {
             flag_pick_begin = 1;
@@ -94,38 +95,47 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         {
             flag_assemble_begin = 1;
         }
+        // 0x03 松夹爪
         if (buffer[1] == 0x03)
         {
             flag_assemble_over = 1;
         }
+        // 0x04 取-200
         if (buffer[1] == 0x04)
         {
             flag_catch_deg200_begin = 1;
         }
+        // 0x05 取400
         if (buffer[1] == 0x05)
         {
             flag_catch400_begin = 1;
         }
+        // 0x06 取200
         if (buffer[1] == 0x06)
         {
             flag_catch200_begin = 1;
         }
+        // 0x07 三区放
         if (buffer[1] == 0x07)
         {
             flag_put_begin = 1;
         }
+        // 0x08 使能夹爪 使能臂
         if (buffer[1] == 0x08)
         {
             flag_weaponhead_start = 1;
         }
+        // 0x09 取0
         if (buffer[1] == 0x09)
         {
             flag_catch0_begin = 1;
         }
+        // 0x0A 关气泵
         if (buffer[1] == 0x0A)
         {
             flag_put_over = 1;
         }
+        // 0x04 0x05 0x06 出一区失能夹爪
         if (buffer[1] == 0x04 || buffer[1] == 0x05 || buffer[1] == 0x06)
         {
             flag_weaponhead_over = 1;
