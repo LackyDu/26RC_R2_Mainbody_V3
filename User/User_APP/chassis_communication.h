@@ -30,6 +30,7 @@ extern uint8_t flag_catch400_begin;
 extern uint8_t flag_weaponhead_start;
 extern uint8_t flag_catch0_begin;
 extern uint8_t flag_put_begin;
+extern uint8_t flag_put_over;
 
 // 视觉坐标
 extern float vision_pos_x;

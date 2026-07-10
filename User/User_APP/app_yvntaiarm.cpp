@@ -6,6 +6,7 @@ uint8_t flag_catch_deg200_begin = 0;
 uint8_t flag_catch400_begin = 0;
 uint8_t flag_catch0_begin = 0;
 uint8_t flag_put_begin = 0;
+uint8_t flag_put_over = 0;
 
 //========================================================================
 //=========================== 以下是云台臂控制相关 =============================
@@ -130,18 +131,18 @@ void Class_YvntaiArm::Arm_Catch_0()
 {
     up_mode = MODE_CATCH;
     Pump_Enable;
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
+    CubicPlanner_x.Set_Target_t(600.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(140.0f, -200.0f, 1.0f);
     vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.5f);
+    CubicPlanner_x.Set_Target_t(600.0f, 0.0f, 0.5f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
-    CubicPlanner_z.Set_Target_t(40.0f, 0.0f, 0.5f);
+    CubicPlanner_z.Set_Target_t(35.0f, 0.0f, 0.5f);
     vTaskDelay(500);
 
-    Arm_Catched_Judgement(50.0f);
+    Arm_Catched_Judgement(35.0f);
 
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.5f);
+    CubicPlanner_x.Set_Target_t(600.0f, 0.0f, 0.5f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
     CubicPlanner_z.Set_Target_t(140.0f, 200.0f, 0.5f);
     vTaskDelay(500);
@@ -228,9 +229,24 @@ void Class_YvntaiArm::Arm_Receive_KFS()
 void Class_YvntaiArm::Arm_Put_KFS()
 {
     up_mode = MODE_PUT;
-    CubicPlanner_x.Set_Target_t(100.0f, 0.0f, 1.2f);
-    CubicPlanner_z.Set_Target_t(920.0f, 0.0f, 1.2f);
+    CubicPlanner_x.Set_Target_t(50.0f, 0.0f, 1.2f);
+    CubicPlanner_z.Set_Target_t(940.0f, 0.0f, 1.2f);
     vTaskDelay(1200);
+
+    // 等待底盘到位
+    while (!flag_put_over)
+    {
+        vTaskDelay(10);
+    }
+    flag_put_over = 0;
+    Pump_Disable;
+    vTaskDelay(2000);
+
+    up_mode = MODE_NOMAL;
+    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
 }
 
 //========================================================================
@@ -284,7 +300,7 @@ void Class_YvntaiArm::Arm_Solve_IK()
     if (up_mode == MODE_NOMAL) CubicPlanner_towards.Set_Target_t(90.0f * DEG_TO_RAD, 0.0f, 1.2f);
     else if (up_mode == MODE_HIGH) CubicPlanner_towards.Set_Target_t(0.0f, 0.0f, 1.2f);
     else if (up_mode == MODE_CATCH)CubicPlanner_towards.Set_Target_t(92.0f * DEG_TO_RAD, 0.0f, 1.2f);
-    else if (up_mode == MODE_PUT)CubicPlanner_towards.Set_Target_t(-2.0f * DEG_TO_RAD, 0.0f, 1.2f);
+    else if (up_mode == MODE_PUT)CubicPlanner_towards.Set_Target_t(-8.0f * DEG_TO_RAD, 0.0f, 1.2f);
 
     // =================末端长度反推手腕位置=================
     target_r = sqrtf(target_x * target_x + target_y * target_y);

@@ -7,7 +7,7 @@
 #include "Robot.h"
 
 // 启动标志位
-uint8_t flag_weaponhead_start = 1;
+uint8_t flag_weaponhead_start = 0;
 
 /**
  * @brief 控制交互端初始化
@@ -42,6 +42,4 @@ void Class_Robot::WeapponHead_YvntaiArm_Init_Pos()
  */
 void Class_Robot::Task_100ms_Alive_PeriodElapsedCallback()
 {
-
 }
-

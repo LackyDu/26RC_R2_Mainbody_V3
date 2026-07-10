@@ -184,23 +184,15 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[0] = R2.YvntaiArm.target_x;
         tempFloat[1] = R2.YvntaiArm.target_y;
         tempFloat[2] = R2.YvntaiArm.target_z;
-        // tempFloat[3] = R2.YvntaiArm.CubicPlanner_towards.Get_Out_Pos();
-        // tempFloat[4] = R2.YvntaiArm.target_motor_angle[0];
-        // tempFloat[5] = R2.YvntaiArm.target_motor_angle[1];
-        // tempFloat[6] = R2.YvntaiArm.target_motor_angle[2];
-        // tempFloat[7] = R2.YvntaiArm.target_motor_angle[3];
-        // tempFloat[8] = R2.YvntaiArm.motor_dm[0].Get_Now_Angle();
-        // tempFloat[9] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
-        // tempFloat[10] = R2.YvntaiArm.motor_dm[2].Get_Now_Angle();
-        // tempFloat[11] = R2.YvntaiArm.motor_dm[3].Get_Now_Angle();
         tempFloat[3] = R2.YvntaiArm.current_x;
         tempFloat[4] = R2.YvntaiArm.current_y;
         tempFloat[5] = R2.YvntaiArm.current_z;
-        tempFloat[6] = R2.YvntaiArm.target_motor_angle[0];
-        tempFloat[7] = R2.YvntaiArm.KFS_Count;
-        tempFloat[8] = flag_weaponhead_over;
+        tempFloat[6] = R2.YvntaiArm.motor_dm[0].Get_Now_Angle();
+        tempFloat[7] = R2.YvntaiArm.motor_dm[1].Get_Now_Angle();
+        tempFloat[8] = R2.YvntaiArm.motor_dm[2].Get_Now_Angle();
+        tempFloat[9] = R2.YvntaiArm.motor_dm[3].Get_Now_Angle();
 
-        Vofa_Transmit(&huart1, 9);
+        Vofa_Transmit(&huart1, 10);
 
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
     }
