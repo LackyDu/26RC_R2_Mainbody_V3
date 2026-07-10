@@ -26,12 +26,6 @@
 #define Pump_Disable HAL_GPIO_WritePin(GPIOE,GPIO_PIN_9,GPIO_PIN_RESET);
 #define Is_Sucked (HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_0)==GPIO_PIN_RESET)
 
-extern uint8_t flag_catch200_begin;
-extern uint8_t flag_catch_deg200_begin;
-extern uint8_t flag_catch400_begin;
-extern uint8_t flag_catch0_begin;
-extern uint8_t flag_put_begin;
-
 /* 模式：末端状态定义 */
 enum Enum_Up_Mode
 {
@@ -65,12 +59,11 @@ public:
     float current_towards_angle;
 
     void TIM_Task_PeriodElapsedCallback();
-    void Arm_Catch_200();
-    void Arm_Catch_DEG200();
-    void Arm_Catch_400();
     void Arm_Catch_0();
     void Arm_Receive_KFS();
     void Arm_Put_KFS();
+    void Ready_To_Get();
+    void Arm_First_Put_KFS();
     bool Arm_Catched_Judgement(float target_z);
     void Init();
     void Arm_Solve_IK();

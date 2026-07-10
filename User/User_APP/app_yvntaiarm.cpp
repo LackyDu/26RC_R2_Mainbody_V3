@@ -1,130 +1,40 @@
 #include "app_yvntaiarm.h"
 #include "vofa_setting.h"
 
-uint8_t flag_catch200_begin = 0;
-uint8_t flag_catch_deg200_begin = 0;
-uint8_t flag_catch400_begin = 0;
 uint8_t flag_catch0_begin = 0;
-uint8_t flag_put_begin = 0;
 uint8_t flag_put_over = 0;
+uint8_t flag_first_put_begin = 0;
+uint8_t flag_arm_init = 1;
 
 //========================================================================
 //=========================== 以下是云台臂控制相关 =============================
 //========================================================================
 void Class_YvntaiArm::TIM_Task_PeriodElapsedCallback()
 {
-    uint8_t buffer[3] = {CHASSIS_TX_HEADER, 0x05,CHASSIS_TX_TAIL};
+    // 上电第一次进入准备启动位置
+    if (flag_arm_init)
+    {
+        flag_arm_init = 0;
+        Ready_To_Get();
+    }
 
-    if (flag_catch200_begin)
+    // 等待取存并放指令
+    else if (flag_first_put_begin)
     {
-        Arm_Catch_200();
-        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
-        flag_catch200_begin = 0;
-        Arm_Receive_KFS();
-    }
-    else if (flag_catch_deg200_begin)
-    {
-        Arm_Catch_DEG200();
-        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
-        flag_catch_deg200_begin = 0;
-        Arm_Receive_KFS();
-    }
-    else if (flag_catch400_begin)
-    {
-        Arm_Catch_400();
-        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
-        flag_catch400_begin = 0;
-        Arm_Receive_KFS();
+        flag_first_put_begin = 0;
+        Arm_First_Put_KFS();
+        Arm_Put_KFS();
     }
     else if (flag_catch0_begin)
     {
         Arm_Catch_0();
-        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
+        vTaskDelay(300);
+        // 给底盘回松开完成
+        uint8_t buffer1[3] = {CHASSIS_TX_HEADER, 0x09,CHASSIS_TX_TAIL};
+        HAL_UART_Transmit(&huart10, buffer1, 3, 0xff);
         flag_catch0_begin = 0;
-        Arm_Receive_KFS();
-    }
-    else if (flag_put_begin)
-    {
         Arm_Put_KFS();
-        HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
-        flag_put_begin = 0;
     }
-}
-
-void Class_YvntaiArm::Arm_Catch_200()
-{
-    up_mode = MODE_CATCH;
-    Pump_Enable;
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(300.0f, -500.0f, 0.8f);
-    vTaskDelay(800);
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.6f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
-    CubicPlanner_z.Set_Target_t(220.0f, 0.0f, 0.6f);
-    vTaskDelay(600);
-
-    Arm_Catched_Judgement(220.0f);
-
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.6f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
-    CubicPlanner_z.Set_Target_t(300.0f, 500.0f, 0.6f);
-    vTaskDelay(600);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.8f);
-    vTaskDelay(800);
-}
-
-
-void Class_YvntaiArm::Arm_Catch_DEG200()
-{
-    up_mode = MODE_CATCH;
-    Pump_Enable;
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(0.0f, -500.0f, 1.0f);
-    vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(-160.0f, 0.0f, 0.8f);
-    vTaskDelay(800);
-
-    Arm_Catched_Judgement(-160.0f);
-
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(0.0f, 500.0f, 0.8f);
-    vTaskDelay(800);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
-}
-
-void Class_YvntaiArm::Arm_Catch_400()
-{
-    up_mode = MODE_CATCH;
-    Pump_Enable;
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(520.0f, -400.0f, 1.0f);
-    vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(630.0f, 0.0f, 0.5f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
-    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 0.5f);
-    vTaskDelay(500);
-
-    Arm_Catched_Judgement(500.0f);
-
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.5f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
-    CubicPlanner_z.Set_Target_t(520.0f, 400.0f, 0.5f);
-    vTaskDelay(500);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
 }
 
 void Class_YvntaiArm::Arm_Catch_0()
@@ -182,45 +92,18 @@ bool Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
     }
 }
 
-void Class_YvntaiArm::Arm_Receive_KFS()
+
+void Class_YvntaiArm::Arm_First_Put_KFS()
 {
-    if (KFS_Count >= 1)
-    {
-        return;
-    }
-    // 竖起来归位
-    up_mode = MODE_HIGH;
-    CubicPlanner_x.Set_Target_t(150.0f, 0.0f, 1.0f);
+    CubicPlanner_x.Set_Target_t(-300.0f, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(850.0f, 0.0f, 1.0f);
     vTaskDelay(1000);
 
     is_circle_mode = true;
-    radius = 150.0f;
-    CubicPlanner_angle.CubicPlanner_Reset(0.0f);
-    CubicPlanner_angle.Set_Target_t(-PI, 0.0f, 1.5f);
-    vTaskDelay(1600);
-    CubicPlanner_x.CubicPlanner_Reset(target_x);
-    CubicPlanner_y.CubicPlanner_Reset(target_y);
-    is_circle_mode = false;
-    up_mode = MODE_NOMAL;
-    CubicPlanner_z.Set_Target_t(700.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(-250.0f, 0.0f, 1.5f);
-    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 1.5f);
-    vTaskDelay(1500);
-
-    Pump_Disable;
-    vTaskDelay(800);
-
-    CubicPlanner_x.Set_Target_t(-301.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.88f);
-    vTaskDelay(800);
-    is_circle_mode = true;
-    radius = 301.0f;
+    radius = 300.0f;
     CubicPlanner_angle.CubicPlanner_Reset(-PI);
-    CubicPlanner_angle.Set_Target_t(0.0f, 0.0f, 1.5f);
-    vTaskDelay(1500);
+    CubicPlanner_angle.Set_Target_t(0.0f, 0.0f, 2.0f);
+    vTaskDelay(2000);
     CubicPlanner_x.CubicPlanner_Reset(target_x);
     CubicPlanner_y.CubicPlanner_Reset(target_y);
     is_circle_mode = false;
@@ -242,11 +125,44 @@ void Class_YvntaiArm::Arm_Put_KFS()
     Pump_Disable;
     vTaskDelay(2000);
 
+    // 给底盘回松开完成
+    uint8_t buffer2[3] = {CHASSIS_TX_HEADER, 0x07,CHASSIS_TX_TAIL};
+    HAL_UART_Transmit(&huart10, buffer2, 3, 0xff);
+
+    // 恢复正常姿态
     up_mode = MODE_NOMAL;
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
+    CubicPlanner_x.Set_Target_t(300.0f, 0.0f, 1.0f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(700.0f, 0.0f, 1.0f);
     vTaskDelay(1000);
+}
+
+void Class_YvntaiArm::Ready_To_Get()
+{
+    // 等待稳定
+    vTaskDelay(3000);
+
+    // 转向反向
+    up_mode = MODE_NOMAL;
+    is_circle_mode = true;
+    radius = 300.0f;
+    CubicPlanner_angle.CubicPlanner_Reset(0.0f);
+    CubicPlanner_angle.Set_Target_t(-PI, 0.0f, 1.5f);
+    vTaskDelay(1500);
+    CubicPlanner_x.CubicPlanner_Reset(target_x);
+    CubicPlanner_y.CubicPlanner_Reset(target_y);
+    is_circle_mode = false;
+
+    up_mode = MODE_HIGH;
+    CubicPlanner_x.Set_Target_t(-300.0f, 0.0f, 1.2f);
+    CubicPlanner_z.Set_Target_t(850.0f, 0.0f, 1.2f);
+    vTaskDelay(1200);
+
+    CubicPlanner_x.Set_Target_t(-450.0f, 0.0f, 1.5f);
+    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 1.5f);
+    vTaskDelay(1500);
+
+    Pump_Enable;
 }
 
 //========================================================================
@@ -446,7 +362,7 @@ void Class_YvntaiArm::Arm_Drive_Motors()
     Math_Constrain(&target_motor_angle[0], 0.0f, 7.0f);
     Math_Constrain(&target_motor_angle[1], -1.85f, 4.0f);
     Math_Constrain(&target_motor_angle[2], -2.0f, 0.0f);
-    Math_Constrain(&target_motor_angle[3], -90.0f * DEG_TO_RAD, 90.0f * DEG_TO_RAD);
+    Math_Constrain(&target_motor_angle[3], -145.0f * DEG_TO_RAD, 145.0f * DEG_TO_RAD);
 
     // 三次多项式输入目标角度并计算
     motor_dm[0].Set_Control_Angle(target_motor_angle[0]);
