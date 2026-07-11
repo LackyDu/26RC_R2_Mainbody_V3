@@ -133,7 +133,7 @@ void Class_YvntaiArm::Arm_Catch_400()
     CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 0.5f);
     vTaskDelay(500);
 
-    Arm_Catched_Judgement(500.0f);
+    Arm_Catched_Judgement(450.0f);
 
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.5f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
