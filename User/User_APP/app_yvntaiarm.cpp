@@ -286,7 +286,7 @@ void Class_YvntaiArm::Init()
     motor_dm[3].Init(&hfdcan2, 0x08, 0x04, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 28.0f, 10.261194f);
 
     // 转向4310
-    motor_dm[0].Set_K_P(20.0f);
+    motor_dm[0].Set_K_P(40.0f);
     motor_dm[0].Set_K_D(1.0f);
     // 底4340
     motor_dm[1].Set_K_P(120.0f);
@@ -362,8 +362,8 @@ void Class_YvntaiArm::Arm_Solve_IK()
     target_out_angle[3] = -target_out_angle[1] - target_out_angle[2] - CubicPlanner_towards.Get_Out_Pos();
 
     Calculate_Yvntai_Angle();
-    target_motor_angle[0] = -target_out_angle[0] * (74.0f / 34.0f);
-    target_motor_angle[1] = -target_out_angle[1] * 2.0f;
+    target_motor_angle[0] = -target_out_angle[0] * 2.0f;
+    target_motor_angle[1] = -target_out_angle[1] * (47.0f / 25.0f);
     target_motor_angle[2] = target_out_angle[2];
     target_motor_angle[3] = target_out_angle[3];
 }
@@ -435,7 +435,7 @@ void Class_YvntaiArm::Static_Equilibrium()
         target_out_torque[3] += t4 * 2.0f;
     }
 
-    target_motor_torque[1] = target_out_torque[1] / -2.0f;
+    target_motor_torque[1] = target_out_torque[1] / -(47.0f / 25.0f);
     target_motor_torque[2] = target_out_torque[2];
     target_motor_torque[3] = target_out_torque[3];
 }
@@ -448,8 +448,8 @@ void Class_YvntaiArm::Arm_Solve_FK()
     current_motor_angle[2] = motor_dm[2].Get_Now_Angle(); // 小臂
     current_motor_angle[3] = motor_dm[3].Get_Now_Angle(); // 手腕
 
-    current_out_angle[0] = -current_motor_angle[0] / (74.0f / 34.0f);
-    current_out_angle[1] = -current_motor_angle[1] / 2.0f;
+    current_out_angle[0] = -current_motor_angle[0] / 2.0f;
+    current_out_angle[1] = -current_motor_angle[1] / (47.0f / 25.0f);
     current_out_angle[2] = current_motor_angle[2];
     current_out_angle[3] = current_motor_angle[3];
 
