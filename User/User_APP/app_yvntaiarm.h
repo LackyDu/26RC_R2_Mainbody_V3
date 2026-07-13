@@ -14,7 +14,7 @@
 #define D3_UP 230.0f
 
 #define G 9.81f
-#define mg_KFS 5.0f
+#define mg_KFS 7.4f
 #define P1_2 0.2375f
 #define P2_3 0.26867f
 #define P3_UP 0.195f

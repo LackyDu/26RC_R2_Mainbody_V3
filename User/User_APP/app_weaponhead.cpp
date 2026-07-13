@@ -31,9 +31,9 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     {
         // 准备状态
         Gripper_Release;
-        CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 0.6f);
-        CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 0.6f);
-        CubicPlanner_dm.Set_Target_t(GRIPPER_READY_ANGLE_DM, 0.0f, 0.6f);
+        CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 0.5f);
+        CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 0.5f);
+        CubicPlanner_dm.Set_Target_t(GRIPPER_READY_ANGLE_DM, 0.0f, 0.5f);
         // 等待抓取指令
         while (!(flag_pick_begin && Math_Abs(briter_x.Get_Now_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Now_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
         {
