@@ -188,7 +188,7 @@ void Class_YvntaiArm::Init()
     motor_dm[1].Set_K_D(2.0f);
     // 肘4340
     motor_dm[2].Set_K_P(120.0f);
-    motor_dm[2].Set_K_D(5.0f);
+    motor_dm[2].Set_K_D(2.0f);
     // 腕4310
     motor_dm[3].Set_K_P(80.0f);
     motor_dm[3].Set_K_D(2.0f);

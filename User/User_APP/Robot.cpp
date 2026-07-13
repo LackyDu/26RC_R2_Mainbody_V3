@@ -24,10 +24,10 @@ void Class_Robot::Init()
 void Class_Robot::WeapponHead_YvntaiArm_Init_Pos()
 {
     // 取头初始化
-    Gripper_Release;
-    WeaponHead.CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 2.0f);
-    WeaponHead.CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 2.0f);
-    WeaponHead.CubicPlanner_dm.Set_Target_t(0.0f, 0.0f, 2.0f);
+    Gripper_Catch;
+    WeaponHead.CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
+    WeaponHead.CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
+    WeaponHead.CubicPlanner_dm.Set_Target_t(-PI, 0.0f, 1.0f);
 
     // 云台臂初始化
     YvntaiArm.CubicPlanner_x.Set_Target_t(300.0f, 0.0f, 2.0f);
