@@ -179,8 +179,8 @@ bool Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
     }
     else
     {
-        CubicPlanner_z.Set_Target_t(target_z - 5.0f, 0.0f, 0.3f);
-        vTaskDelay(500);
+        CubicPlanner_z.Set_Target_t(target_z - 15.0f, 0.0f, 0.5f);
+        vTaskDelay(800);
         if ((uint8_t)Is_Sucked)
         {
             KFS_Count++;
@@ -188,8 +188,8 @@ bool Class_YvntaiArm::Arm_Catched_Judgement(float target_z)
         }
         else
         {
-            CubicPlanner_z.Set_Target_t(target_z - 5.0f, 0.0f, 0.3f);
-            vTaskDelay(500);
+            CubicPlanner_z.Set_Target_t(target_z - 15.0f, 0.0f, 0.5f);
+            vTaskDelay(800);
             if ((uint8_t)Is_Sucked)
             {
                 KFS_Count++;
