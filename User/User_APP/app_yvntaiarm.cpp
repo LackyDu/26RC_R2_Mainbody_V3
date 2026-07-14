@@ -254,6 +254,10 @@ void Class_YvntaiArm::Arm_Put_KFS()
     // 等待底盘到位
     while (!flag_put_over)
     {
+        if (flag_catch0_begin || flag_catch200_begin || flag_catch_deg200_begin || flag_catch400_begin)
+        {
+            return;
+        }
         vTaskDelay(10);
     }
     flag_put_over = 0;
