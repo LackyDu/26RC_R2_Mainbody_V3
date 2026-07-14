@@ -113,6 +113,8 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         if (buffer[1] == 0x0A)
         {
             flag_first_put_begin = 1;
+            flag_weaponhead_over = 1;
+            flag_weaponhead_start = 1;
         }
         if (buffer[1] == 0x04 || buffer[1] == 0x05 || buffer[1] == 0x06)
         {

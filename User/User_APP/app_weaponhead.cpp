@@ -21,11 +21,12 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     }
     if (flag_weaponhead_over)
     {
+        vTaskDelay(3000);
         // 失能归位
         Gripper_Catch;
         CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
         CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
-        CubicPlanner_dm.Set_Target_t(-PI, 0.0f, 1.0f);
+        CubicPlanner_dm.Set_Target_t(0.0f, 0.0f, 1.0f);
     }
     else
     {
