@@ -72,25 +72,25 @@ void Class_YvntaiArm::Arm_Catch_200()
 {
     up_mode = MODE_CATCH;
     Pump_Enable;
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(300.0f, -500.0f, 0.8f);
-    vTaskDelay(800);
     CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.6f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
-    CubicPlanner_z.Set_Target_t(220.0f, 0.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(300.0f, -700.0f, 0.6f);
     vTaskDelay(600);
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.4f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.4f);
+    CubicPlanner_z.Set_Target_t(210.0f, -500.0f, 0.4f);
+    vTaskDelay(400);
 
-    Arm_Catched_Judgement(220.0f);
+    Arm_Catched_Judgement(210.0f);
 
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.6f);
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.4f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.4f);
+    CubicPlanner_z.Set_Target_t(300.0f, 600.0f, 0.4f);
+    vTaskDelay(400);
+    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.6f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
-    CubicPlanner_z.Set_Target_t(300.0f, 500.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.6f);
     vTaskDelay(600);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.8f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.8f);
-    vTaskDelay(800);
 }
 
 
@@ -98,50 +98,50 @@ void Class_YvntaiArm::Arm_Catch_DEG200()
 {
     up_mode = MODE_CATCH;
     Pump_Enable;
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(0.0f, -500.0f, 1.0f);
-    vTaskDelay(1000);
     CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.8f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(-160.0f, 0.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(0.0f, -700.0f, 0.8f);
     vTaskDelay(800);
+    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.5f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
+    CubicPlanner_z.Set_Target_t(-160.0f, -500.0f, 0.5f);
+    vTaskDelay(500);
 
     Arm_Catched_Judgement(-160.0f);
 
-    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.8f);
+    CubicPlanner_x.Set_Target_t(670.0f, 0.0f, 0.5f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
+    CubicPlanner_z.Set_Target_t(0.0f, 600.0f, 0.5f);
+    vTaskDelay(500);
+    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.8f);
     CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.8f);
-    CubicPlanner_z.Set_Target_t(0.0f, 500.0f, 0.8f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.8f);
     vTaskDelay(800);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
 }
 
 void Class_YvntaiArm::Arm_Catch_400()
 {
     up_mode = MODE_CATCH;
     Pump_Enable;
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(520.0f, -400.0f, 1.0f);
-    vTaskDelay(1000);
-    CubicPlanner_x.Set_Target_t(630.0f, 0.0f, 0.5f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
-    CubicPlanner_z.Set_Target_t(450.0f, 0.0f, 0.5f);
-    vTaskDelay(500);
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.6f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(520.0f, -700.0f, 0.6f);
+    vTaskDelay(600);
+    CubicPlanner_x.Set_Target_t(630.0f, 0.0f, 0.4f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.4f);
+    CubicPlanner_z.Set_Target_t(450.0f, -500.0f, 0.4f);
+    vTaskDelay(400);
 
     Arm_Catched_Judgement(450.0f);
 
-    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.5f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.5f);
-    CubicPlanner_z.Set_Target_t(520.0f, 400.0f, 0.5f);
-    vTaskDelay(500);
-    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 1.0f);
-    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    CubicPlanner_x.Set_Target_t(620.0f, 0.0f, 0.4f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.4f);
+    CubicPlanner_z.Set_Target_t(520.0f, 600.0f, 0.4f);
+    vTaskDelay(400);
+    CubicPlanner_x.Set_Target_t(301.0f, 0.0f, 0.6f);
+    CubicPlanner_y.Set_Target_t(0.0f, 0.0f, 0.6f);
+    CubicPlanner_z.Set_Target_t(701.0f, 0.0f, 0.6f);
+    vTaskDelay(600);
 }
 
 void Class_YvntaiArm::Arm_Catch_0()
@@ -261,8 +261,11 @@ void Class_YvntaiArm::Arm_Put_KFS()
     vTaskDelay(2000);
 
     // 发送已经松开
-    uint8_t buffer[3] = {CHASSIS_TX_HEADER, 0x05,CHASSIS_TX_TAIL};
+    uint8_t buffer[3] = {CHASSIS_TX_HEADER, 0x07,CHASSIS_TX_TAIL};
     HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
+
+    // 等待底盘退出
+    vTaskDelay(2000);
 }
 
 //========================================================================
