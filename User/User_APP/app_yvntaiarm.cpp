@@ -248,7 +248,7 @@ void Class_YvntaiArm::Arm_Put_KFS()
     Pump_Enable;
     up_mode = MODE_PUT;
     CubicPlanner_x.Set_Target_t(50.0f, 0.0f, 1.2f);
-    CubicPlanner_z.Set_Target_t(940.0f, 0.0f, 1.2f);
+    CubicPlanner_z.Set_Target_t(900.0f, 0.0f, 1.2f);
     vTaskDelay(1200);
 
     // 等待底盘到位
